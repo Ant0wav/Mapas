@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El vinilo crece, ¿y quién lo vende? · Radiografía interactiva</title>
+  <!-- Tipografías editoriales: Playfair Display (serif) e Inter (sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF9F6',
+            ink: '#141414',
+            muted: '#57534E',
+            hairline: '#E5E5DF',
+            editorial: '#C0392B',
+            editorialSoft: '#FDF2F2',
+            amberAlert: '#D97706',
+            amberSoft: '#FFFBEB',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #141414;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbar discreto para el explorador de tiendas */
+    .editorial-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .editorial-scroll::-webkit-scrollbar-track {
+      background: #F4F3EE;
+      border-radius: 9999px;
+    }
+    .editorial-scroll::-webkit-scrollbar-thumb {
+      background: #D6D3CD;
+      border-radius: 9999px;
+    }
+    .editorial-scroll::-webkit-scrollbar-thumb:hover {
+      background: #A8A29E;
+    }
+
+    /* Transiciones suaves para barras y tarjetas */
+    .bar-fill {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    /* Tooltip flotante para gráficos SVG */
+    #svg-tooltip {
+      pointer-events: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    /* Línea activa de pestaña editorial */
+    .tab-btn {
+      position: relative;
+    }
+    .tab-btn[aria-selected="true"]::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background-color: #C0392B;
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink min-h-screen selection:bg-editorial/15 selection:text-editorial">
+
+  <!-- Contenedor principal centrado -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- CABECERA EDITORIAL -->
+    <header class="border-b border-hairline pb-7 mb-7">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <p class="text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase text-editorial">
+          RADIOGRAFÍA DEL VINILO EN ESPAÑA · RECURSO INTERACTIVO
+        </p>
+        <span class="text-xs text-muted bg-white border border-hairline rounded-full px-3 py-1">
+          Base de datos · Octubre 2026
+        </span>
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-ink leading-[1.12] mb-3">
+        El vinilo crece, ¿y quién lo vende?
+      </h1>
+      <p class="text-base sm:text-lg text-muted max-w-3xl leading-relaxed">
+        Explora la base de datos de 84 tiendas especializadas en España, su concentración territorial, su huella digital y la brecha frente a las cifras de ventas.
+      </p>
+
+      <!-- FRANJA DE 4 KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6">
+        <div class="bg-white border border-hairline rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <div class="text-2xl sm:text-3xl font-bold tracking-tight text-editorial">2,18 M</div>
+          <div class="text-xs sm:text-[13px] text-muted mt-1 leading-snug">
+            Unidades vendidas en 2025 <span class="font-semibold text-ink">(+30 % vs 2024)</span>
+          </div>
+        </div>
+        <div class="bg-white border border-hairline rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <div class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">7,1 %</div>
+          <div class="text-xs sm:text-[13px] text-muted mt-1 leading-snug">
+            Peso del vinilo en el mercado total <span class="font-semibold text-ink">(409,5 M€)</span>
+          </div>
+        </div>
+        <div class="bg-white border border-hairline rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <div class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">42,9 %</div>
+          <div class="text-xs sm:text-[13px] text-muted mt-1 leading-snug">
+            Tiendas concentradas en Cataluña y Madrid <span class="font-semibold text-ink">(36 de 84)</span>
+          </div>
+        </div>
+        <div class="bg-white border border-hairline rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <div class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">35,7 %</div>
+          <div class="text-xs sm:text-[13px] text-muted mt-1 leading-snug">
+            Tiendas con página web propia operativa <span class="font-semibold text-ink">(30 de 84)</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN POR 3 PESTAÑAS EDITORIALES -->
+    <nav class="flex flex-wrap gap-2 sm:gap-6 border-b border-hairline mb-7" role="tablist" aria-label="Secciones del gráfico interactivo">
+      <button
+        id="tab-btn-mapa"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-mapa"
+        data-tab="mapa"
+        class="tab-btn pb-3 px-1 text-sm sm:text-[15px] font-semibold text-ink transition-colors hover:text-editorial cursor-pointer"
+      >
+        1. Mapa territorial y explorador
+      </button>
+      <button
+        id="tab-btn-auge"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-auge"
+        data-tab="auge"
+        class="tab-btn pb-3 px-1 text-sm sm:text-[15px] font-medium text-muted transition-colors hover:text-ink cursor-pointer"
+      >
+        2. El auge, con matices
+      </button>
+      <button
+        id="tab-btn-fragilidad"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-fragilidad"
+        data-tab="fragilidad"
+        class="tab-btn pb-3 px-1 text-sm sm:text-[15px] font-medium text-muted transition-colors hover:text-ink cursor-pointer"
+      >
+        3. La fragilidad del mostrador
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         PESTAÑA 1: MAPA TERRITORIAL Y EXPLORADOR
+         ========================================================= -->
+    <section id="panel-mapa" role="tabpanel" aria-labelledby="tab-btn-mapa" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Columna izquierda: Barras por CC.AA. -->
+      <div class="lg:col-span-5 bg-white border border-hairline rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <h2 class="font-serif text-xl font-bold text-ink leading-snug">
+            Distribución por comunidad autónoma
+          </h2>
+          <button
+            id="btn-clear-ccaa"
+            class="hidden text-xs font-medium text-editorial hover:underline shrink-0 pt-1 cursor-pointer"
+          >
+            Quitar filtro ×
+          </button>
+        </div>
+        <p class="text-xs sm:text-[13px] text-muted mb-4">
+          Haz clic en cualquier comunidad para filtrar el directorio. En <span class="font-semibold text-editorial">rojo</span>, los dos polos dominantes; en <span class="font-semibold text-amberAlert">ámbar</span>, Región de Murcia.
+        </p>
+
+        <!-- Contenedor de las 17 barras -->
+        <div id="ccaa-bars" class="space-y-1.5"></div>
+
+        <div class="mt-4 pt-3 border-t border-hairline flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-editorial inline-block"></span> Cataluña y Madrid (42,9 %)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-amberAlert inline-block"></span> Región de Murcia
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-stone-200 inline-block"></span> Sin registro en muestra
+          </span>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Explorador de tiendas -->
+      <div class="lg:col-span-7 bg-white border border-hairline rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-ink leading-snug">
+              Explorador de las 84 tiendas
+            </h2>
+            <p id="explorer-counter" class="text-xs sm:text-[13px] text-muted mt-0.5">
+              Mostrando 84 de 84 tiendas
+            </p>
+          </div>
+          <button
+            id="btn-export-csv"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-ink bg-paper hover:bg-stone-200/70 border border-hairline rounded-lg transition-colors cursor-pointer self-start sm:self-auto"
+            title="Descargar las tiendas actualmente filtradas en formato CSV"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            Descargar CSV
+          </button>
+        </div>
+
+        <!-- Buscador -->
+        <div class="relative mb-3">
+          <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar por nombre de tienda, municipio o provincia..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm bg-paper border border-hairline rounded-xl focus:outline-none focus:ring-2 focus:ring-editorial/25 focus:border-editorial transition-all"
+          />
+        </div>
+
+        <!-- Filtros rápidos -->
+        <div id="quick-filters" class="flex flex-wrap gap-1.5 mb-4">
+          <button data-filter="all" class="qf-btn px-3 py-1.5 text-xs font-medium rounded-full border transition-colors cursor-pointer bg-ink text-white border-ink">
+            Todas (84)
+          </button>
+          <button data-filter="tarde" class="qf-btn px-3 py-1.5 text-xs font-medium rounded-full border transition-colors cursor-pointer bg-paper text-ink border-hairline hover:border-stone-400">
+            Solo tarde (8)
+          </button>
+          <button data-filter="web" class="qf-btn px-3 py-1.5 text-xs font-medium rounded-full border transition-colors cursor-pointer bg-paper text-ink border-hairline hover:border-stone-400">
+            Con web propia (30)
+          </button>
+          <button data-filter="cierres" class="qf-btn px-3 py-1.5 text-xs font-medium rounded-full border transition-colors cursor-pointer bg-paper text-editorial border-editorial/30 hover:bg-editorialSoft">
+            Cierres / traslados en prensa (3)
+          </button>
+          <button data-filter="murcia" class="qf-btn px-3 py-1.5 text-xs font-medium rounded-full border transition-colors cursor-pointer bg-paper text-amberAlert border-amberAlert/35 hover:bg-amberSoft">
+            Región de Murcia (3)
+          </button>
+        </div>
+
+        <!-- Chip de comunidad activa -->
+        <div id="active-ccaa-banner" class="hidden mb-3 px-3 py-2 rounded-lg bg-editorialSoft border border-editorial/20 text-xs text-editorial flex items-center justify-between">
+          <span>Filtrado por comunidad: <strong id="active-ccaa-name"></strong></span>
+          <button id="banner-clear-ccaa" class="font-semibold hover:underline cursor-pointer">Ver todas</button>
+        </div>
+
+        <!-- Lista scrolleable de tarjetas -->
+        <div id="stores-list" class="editorial-scroll max-h-[540px] overflow-y-auto pr-1.5 space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 2: EL AUGE, CON MATICES
+         ========================================================= -->
+    <section id="panel-auge" role="tabpanel" aria-labelledby="tab-btn-auge" class="hidden">
+      <div class="bg-white border border-hairline rounded-2xl p-5 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+
+        <!-- Selector de 3 subvistas -->
+        <div class="flex flex-wrap gap-2 mb-6 pb-4 border-b border-hairline">
+          <button data-subview="unidades" class="subview-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border transition-all cursor-pointer bg-ink text-white border-ink">
+            A. Unidades vendidas (2020-2025)
+          </button>
+          <button data-subview="peso" class="subview-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-all cursor-pointer bg-paper text-muted border-hairline hover:text-ink">
+            B. Peso en el mercado total (2025)
+          </button>
+          <button data-subview="censos" class="subview-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-all cursor-pointer bg-paper text-muted border-hairline hover:text-ink">
+            C. El vacío censal: cuatro directorios
+          </button>
+        </div>
+
+        <!-- Cabecera dinámica del gráfico -->
+        <div class="mb-5">
+          <h2 id="auge-title" class="font-serif text-2xl sm:text-[26px] font-bold text-ink leading-tight"></h2>
+          <p id="auge-subtitle" class="text-sm text-muted mt-1.5 max-w-3xl"></p>
+        </div>
+
+        <!-- Contenedor del gráfico SVG -->
+        <div id="auge-chart-container" class="w-full overflow-x-auto"></div>
+
+        <!-- Nota editorial inferior -->
+        <div id="auge-note" class="mt-5 p-4 rounded-xl bg-paper border border-hairline text-xs sm:text-[13px] text-muted leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 3: LA FRAGILIDAD DEL MOSTRADOR
+         ========================================================= -->
+    <section id="panel-fragilidad" role="tabpanel" aria-labelledby="tab-btn-fragilidad" class="hidden space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Panel A: Presencia digital -->
+        <div class="bg-white border border-hairline rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+          <h2 class="font-serif text-xl font-bold text-ink mb-1">
+            Presencia digital de las 84 tiendas
+          </h2>
+          <p class="text-xs sm:text-[13px] text-muted mb-5">
+            Solo 30 establecimientos (35,7 %) cuentan con web propia operativa. Haz clic en cualquier barra para inspeccionar esas tiendas.
+          </p>
+          <div id="digital-bars" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Panel B: Patrón horario -->
+        <div class="bg-white border border-hairline rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-ink mb-1">
+              Patrón horario comercial
+            </h2>
+            <p class="text-xs sm:text-[13px] text-muted mb-5">
+              Ocho locales abren únicamente por la tarde (16:00 a 20:30), un indicio de negocio a media jornada o complementario. Haz clic para explorar.
+            </p>
+            <div id="schedule-bars" class="space-y-3"></div>
+          </div>
+
+          <div class="mt-6 p-4 rounded-xl bg-amberSoft border border-amberAlert/25 text-xs text-stone-700 leading-relaxed">
+            <strong class="text-amberAlert font-semibold">Lectura editorial:</strong> Entre las 8 tiendas de solo tarde figuran tanto capitales medianas (Ourense, Logroño, Alicante) como grandes plazas (Barcelona y Madrid), lo que sugiere márgenes ajustados incluso en los principales mercados.
+          </div>
+        </div>
+      </div>
+
+      <!-- Listado desplegable al hacer clic en un segmento -->
+      <div class="bg-white border border-hairline rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-hairline">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-editorial">Inspección de segmento</p>
+            <h3 id="segment-title" class="font-serif text-lg sm:text-xl font-bold text-ink mt-0.5">
+              Solo tardes de 16:00 a 20:30 (8 tiendas)
+            </h3>
+          </div>
+          <span id="segment-badge" class="text-xs font-medium px-3 py-1 rounded-full bg-paper border border-hairline text-muted">
+            Haz clic en cualquier barra superior para cambiar
+          </span>
+        </div>
+        <div id="segment-stores" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- PIE METODOLÓGICO -->
+    <footer class="mt-10 pt-5 border-t border-hairline text-xs text-muted leading-relaxed">
+      <p>
+        <strong class="text-ink font-semibold">Fuente:</strong> Elaboración propia a partir de 84 tiendas especializadas en España (octubre de 2026), datos de Promusicae vía prensa e Instituto Autor, Real Decreto 10/2025 (BOE) y hemeroteca (2025-2026). Muestra no censal; 35 incidencias abiertas pendientes de verificación.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Tooltip flotante compartido para gráficos SVG -->
+  <div id="svg-tooltip" class="fixed z-50 opacity-0 bg-ink text-white text-xs rounded-lg px-3 py-2 shadow-lg max-w-[240px] leading-snug"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATASET REAL DE LAS 84 TIENDAS ESPECIALIZADAS EN ESPAÑA
+    // =========================================================================
+    const STORES = [
+      {"id": 1, "n": "Disc Precio", "m": "Santiago de Compostela", "p": "A Coruña", "c": "Galicia", "d": "R. de Santiago de Chile, 13, Bajo", "h": "10:00-14:00 / 17:00-21:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 2, "n": "La Galleta Music Shop", "m": "A Coruña", "p": "A Coruña", "c": "Galicia", "d": "C/ Estrecha de San Andrés s/n, bajo 2", "h": "10:30-14:00 / 17:00-20:00", "st": false, "te": "Discogs", "inc": 1},
+      {"id": 3, "n": "El Beasto Shop", "m": "A Coruña", "p": "A Coruña", "c": "Galicia", "d": "", "h": "Sin horario", "st": false, "te": "Blog", "inc": 1},
+      {"id": 4, "n": "Don Disco", "m": "Sevilla", "p": "Sevilla", "c": "Andalucía", "d": "C/ Mariano Benlliure, 100", "h": "09:30-13:30 / 17:30-20:30", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 5, "n": "Muralla Discos", "m": "Lugo", "p": "Lugo", "c": "Galicia", "d": "C/ de Progreso, 42", "h": "11:15-13:30 / 17:00-20:00", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 6, "n": "Pick-up discos", "m": "Vigo", "p": "Pontevedra", "c": "Galicia", "d": "C/ de Progreso, 14, bajo derecha", "h": "10:00-13:30 / 17:00-20:30", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 7, "n": "La Cueva", "m": "Vigo", "p": "Pontevedra", "c": "Galicia", "d": "C/ Gamboa, 3 (junto a la Colegiata, Casco Viejo)", "h": "11:30-14:00 / 17:30-20:30", "st": false, "te": "Facebook", "inc": 0},
+      {"id": 8, "n": "Honky Tonk", "m": "Vigo", "p": "Pontevedra", "c": "Galicia", "d": "Rúa da Falperra, 18", "h": "10:30-14:00 / 17:00-20:30", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 9, "n": "Bonus Track", "m": "Ourense", "p": "Ourense", "c": "Galicia", "d": "Rúa Sáenz Díez, 16", "h": "17:00-20:00", "st": true, "te": "Web propia", "inc": 0},
+      {"id": 10, "n": "La Bomba Records", "m": "Oviedo", "p": "Asturias", "c": "Asturias", "d": "Av. de Santander", "h": "10:00-21:00", "st": false, "te": "Discogs", "inc": 1},
+      {"id": 11, "n": "Discos Alta Fidelidad", "m": "Oviedo", "p": "Asturias", "c": "Asturias", "d": "6 Centro Comercial Otero, Calle Otero, 3", "h": "10:00-15:00 / 17:00-20:00", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 12, "n": "Discos Cucos", "m": "Santander", "p": "Cantabria", "c": "Cantabria", "d": "C/ Sta. Lucía, 41", "h": "martes: 11:00-13:30 / 17:30-20:00", "st": false, "te": "Facebook", "inc": 1},
+      {"id": 13, "n": "Power Records", "m": "Bilbao", "p": "Bizkaia", "c": "País Vasco", "d": "Villarías Kalea, 5", "h": "10:00-14:00 / 16:30-20:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 14, "n": "Brixton Denda", "m": "Bilbao", "p": "Bizkaia", "c": "País Vasco", "d": "C/ Goienkale, 24", "h": "10:30-14:00 / 17:00-20:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 15, "n": "Old Tower Stuff", "m": "Vitoria-Gasteiz", "p": "Álava", "c": "País Vasco", "d": "Cuesta de San Vicente, 2, bajo izd.", "h": "11:00-14:00 / 17:00-20:00", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 16, "n": "Vinylora", "m": "Vitoria-Gasteiz", "p": "Álava", "c": "País Vasco", "d": "Hedegile Kalea, 19", "h": "10:30-14:30 / 16:00-19:45", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 17, "n": "Discolaser", "m": "Vitoria-Gasteiz", "p": "Álava", "c": "País Vasco", "d": "Gorbea Kalea, 4", "h": "10:00-13:30 / 16:30-20:00", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 18, "n": "Bloody Mary", "m": "Irun", "p": "Gipuzkoa", "c": "País Vasco", "d": "Cipriano Larrañaga Kalea, 9, bajo", "h": "Sin horario", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 19, "n": "Dientes Largos Discos", "m": "Pamplona", "p": "Navarra", "c": "Navarra", "d": "C. Jarauta, 45", "h": "10:00-13:30 / 16:30-20:00", "st": false, "te": "Facebook", "inc": 0},
+      {"id": 20, "n": "Re-Loop Shop", "m": "Logroño", "p": "La Rioja", "c": "La Rioja", "d": "C. de San Juan, 30", "h": "17:00-20:00", "st": true, "te": "Solo etiqueta (sin URL)", "inc": 1},
+      {"id": 21, "n": "Disc Order", "m": "Ponferrada", "p": "León", "c": "Castilla y León", "d": "Ctra. Puebla de Sanabria, 104", "h": "10:00-14:00 / 17:00-20:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 1},
+      {"id": 22, "n": "Discos Longplay", "m": "Salamanca", "p": "Salamanca", "c": "Castilla y León", "d": "Calle, R. Mayor, 21", "h": "Sin horario", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 23, "n": "Discos Lizard", "m": "León", "p": "León", "c": "Castilla y León", "d": "Calle Serranos, 24", "h": "12:00-14:00 / 18:00-21:00", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 24, "n": "Picaraza Shop", "m": "Zaragoza", "p": "Zaragoza", "c": "Aragón", "d": "C. de las Armas, 78", "h": "10:00-13:30 / 17:30-20:30", "st": false, "te": "Facebook", "inc": 0},
+      {"id": 25, "n": "La Gramola", "m": "Zaragoza", "p": "Zaragoza", "c": "Aragón", "d": "C/ de Espoz y Mina, 14", "h": "11:00-21:00", "st": false, "te": "Facebook", "inc": 0},
+      {"id": 26, "n": "Daily Records", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Carrer de les Sitges, 10", "h": "12:00-20:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 27, "n": "Discos Edison’s", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Carrer de Rocafort, 117", "h": "13:00-21:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 28, "n": "Revolver Records", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Carrer de Tallers, 11", "h": "10:00-21:00", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 29, "n": "Wah Wah Records", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Carrer de la Riera Baixa, 14", "h": "11:00-14:00 / 17:00-20:30", "st": false, "te": "Bandcamp", "inc": 1},
+      {"id": 30, "n": "Discos Paradiso", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "C/ de Ferlandina, 39", "h": "11:00-20:00", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 31, "n": "El Genio Equivocado", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "C/ de Benet Mercadé, 22, baixos 1ª", "h": "10:30-14:00 / 17:00-20:00", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 32, "n": "Surco", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Travessera de Gràcia, 144", "h": "Sin horario", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 33, "n": "Shiva Music", "m": "Tarragona", "p": "Tarragona", "c": "Cataluña", "d": "C/ del Còs del Bou, 15", "h": "10:00-13:00 / 17:30-20:30", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 34, "n": "BCore Disc", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Carrer de Montmany, 25", "h": "09:00-17:00", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 35, "n": "Decibel Discos", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Carrer d'En Groc, 3, 3 - local 3", "h": "12:00-20:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 36, "n": "Disco100", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Carrer de l'Escorial, 33, bajo 1, local", "h": "17:00-20:00", "st": true, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 37, "n": "Discos Redondos", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Carrer de Sant Vicenç, 33", "h": "11:00-14:30 / 16:30-20:30", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 38, "n": "Discos Local 3", "m": "Martorell", "p": "Barcelona", "c": "Cataluña", "d": "Av. Francesc Riera, 14", "h": "17:00-20:00", "st": true, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 39, "n": "La Conxita", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Carrer del Vallespir, 59", "h": "martes: 11:00-14:00 / 17:00-20:00", "st": false, "te": "Ficha Record Store Day", "inc": 1},
+      {"id": 40, "n": "Jazz Messengers", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Còrsega, 202, baixos dreta", "h": "martes: 11:00-14:00 / 16:00-20:30", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 1},
+      {"id": 41, "n": "Pere Oriol Records", "m": "Vilanova i la Geltrú", "p": "Barcelona", "c": "Cataluña", "d": "Carrer de la Unió, 23", "h": "11:00-14:00 / 17:30-20:30", "st": false, "te": "Ficha Record Store Day", "inc": 0},
+      {"id": 42, "n": "Espai Records", "m": "Sabadell", "p": "Barcelona", "c": "Cataluña", "d": "Carrer de Joan Maragall, 8", "h": "10:30-13:30 / 17:30-20:30", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 43, "n": "Piula Discos", "m": "Moià", "p": "Barcelona", "c": "Cataluña", "d": "Plaça Major, 11", "h": "17:30-20:30", "st": true, "te": "Ficha Record Store Day", "inc": 0},
+      {"id": 44, "n": "Riff Raff Discos", "m": "L'Hospitalet de Llobregat", "p": "Barcelona", "c": "Cataluña", "d": "Mercat del Centre, Carrer Rossend Arús, s/n", "h": "martes: 10:00-13:30 / 17:00-20:30", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 1},
+      {"id": 45, "n": "Ultra-Local Records", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "d": "Carrer de Pujades, 113", "h": "16:00-20:30", "st": true, "te": "Blog", "inc": 1},
+      {"id": 46, "n": "Discos Babel", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C/ de la Cruz, 35", "h": "11:00-14:30 / 16:30-19:30", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 47, "n": "Escridiscos", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C/ de las Navas de Tolosa, 4", "h": "11:00-14:30 / 17:00-20:30", "st": false, "te": "Facebook", "inc": 0},
+      {"id": 48, "n": "Killer’s Discos", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C/ de la Montera, 28", "h": "10:30-14:00 / 17:00-20:30", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 49, "n": "Bajo el volcán", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C/ del Ave María, 42", "h": "11:00-14:00 / 17:00-21:00", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 50, "n": "Discos La Metralleta", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "Galería Comercial Parking de las Descalzas, C. del Postigo de San Martín, 1", "h": "10:30-14:30 / 16:30-21:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 1},
+      {"id": 51, "n": "Discos La Negra", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C/ de Eugenio Salazar, 9", "h": "17:00-20:00", "st": true, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 52, "n": "Discos Sun Record", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "Pl. de Santo Domingo, 8", "h": "martes: 17:00-20:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 1},
+      {"id": 53, "n": "Discos Recycled Music Center", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C/ de la Palma, 39", "h": "11:00-14:00 / 16:00-21:00", "st": false, "te": "Discogs", "inc": 1},
+      {"id": 54, "n": "Discos La Gramola", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "Postigo de San Martín, 4", "h": "11:00-21:00", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 55, "n": "Delia Records", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C/ de las Delicias, 25", "h": "11:00-15:00 / 17:00-21:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 56, "n": "Liquidator Music", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C. de las Dos Hermanas, 22", "h": "11:00-14:00 / 17:00-20:30", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 57, "n": "Jumping Man Música", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C. del Noviciado, 9, local 7", "h": "11:00-15:00 / 17:00-21:00", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 58, "n": "Nakasha Discos", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C. de Andrés Mellado, 24", "h": "11:00-14:00 / 17:00-20:30", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 59, "n": "Melting Pot Records", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "Eugenio Salazar, 48 (local entrada, C. de Pérez Ayuso)", "h": "13:00-21:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 60, "n": "Jazz y Mas", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C. de la Palma, 28", "h": "11:30-14:30 / 17:30-21:00", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 61, "n": "Y Que Viva Joplin", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "d": "C. de Martín de los Heros, 18", "h": "10:00-13:45 / 17:15-20:00", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 62, "n": "Discos Oldies", "m": "València", "p": "Valencia", "c": "Comunitat Valenciana", "d": "C/ de la Mare de Déu de Gràcia, 6", "h": "10:00-14:00 / 17:00-20:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 63, "n": "Discos Harmony", "m": "València", "p": "Valencia", "c": "Comunitat Valenciana", "d": "Passatge Dr. Serra, 9", "h": "10:00-14:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 1},
+      {"id": 64, "n": "Amsterdam Rock Shop", "m": "València", "p": "Valencia", "c": "Comunitat Valenciana", "d": "Av. de Pius XII, 2, local 80", "h": "10:00-21:00", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 65, "n": "Delta Records", "m": "Gandía", "p": "Valencia", "c": "Comunitat Valenciana", "d": "6, Avenida de Alacant", "h": "10:30-13:30 / 17:30-20:30", "st": false, "te": "Facebook", "inc": 1},
+      {"id": 66, "n": "Discos Naranja y Negro", "m": "Alicante", "p": "Alicante", "c": "Comunitat Valenciana", "d": "C. Poeta Quintana, 36", "h": "10:30-13:30 / 17:00-20:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 67, "n": "Music Passion", "m": "Alicante", "p": "Alicante", "c": "Comunitat Valenciana", "d": "Carrer Berenguer de Marquina, 8", "h": "17:00-20:30", "st": true, "te": "Solo etiqueta (sin URL)", "inc": 1},
+      {"id": 68, "n": "Blue Velvet", "m": "Alicante", "p": "Alicante", "c": "Comunitat Valenciana", "d": "Plaza de los Hermanos Pascual, 1", "h": "Sin horario", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 1},
+      {"id": 69, "n": "Discos Comix", "m": "Murcia", "p": "Murcia", "c": "Región de Murcia", "d": "C. Enrique Villar, 11", "h": "10:30-13:30 / 17:30-20:30", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 70, "n": "Discos Tráfico", "m": "Murcia", "p": "Murcia", "c": "Región de Murcia", "d": "C/ Victorio, 35", "h": "11:00-14:00 / 17:00-21:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 71, "n": "Discos Tipo-Complementos", "m": "Murcia", "p": "Murcia", "c": "Región de Murcia", "d": "C. Enrique Villar, s/n", "h": "Sin horario", "st": false, "te": "Sin enlace", "inc": 1},
+      {"id": 72, "n": "Discos Latimore", "m": "Sevilla", "p": "Sevilla", "c": "Andalucía", "d": "C/ Amor de Dios, 4", "h": "10:30-14:00 / 17:30-21:00", "st": false, "te": "Facebook", "inc": 0},
+      {"id": 73, "n": "Record Sevilla", "m": "Sevilla", "p": "Sevilla", "c": "Andalucía", "d": "C/ Amor de Dios, 17", "h": "10:00-14:00 / 17:00-21:00", "st": false, "te": "Ficha Record Store Day", "inc": 1},
+      {"id": 74, "n": "Discos Candilejas", "m": "Málaga", "p": "Málaga", "c": "Andalucía", "d": "C/ Santa Lucía, 9", "h": "10:30-13:30 / 17:30-20:30", "st": false, "te": "Facebook", "inc": 0},
+      {"id": 75, "n": "Discos Bora-Bora", "m": "Granada", "p": "Granada", "c": "Andalucía", "d": "Plaza Universidad, 1, local 7", "h": "10:30-14:00 / 17:30-21:00", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 76, "n": "Discos Marcapasos", "m": "Granada", "p": "Granada", "c": "Andalucía", "d": "C/ Duquesa, 6", "h": "10:00-14:00 / 17:00-20:30", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 77, "n": "Festival Discos", "m": "Granada", "p": "Granada", "c": "Andalucía", "d": "C/ Príncipe, 7", "h": "Sin horario", "st": false, "te": "Facebook", "inc": 2},
+      {"id": 78, "n": "Discos Caverna", "m": "Almería", "p": "Almería", "c": "Andalucía", "d": "C. Minero, 14", "h": "11:00-13:45 / 17:30-20:45", "st": false, "te": "Ficha Record Store Day", "inc": 1},
+      {"id": 79, "n": "Discos Fanzine", "m": "Almería", "p": "Almería", "c": "Andalucía", "d": "C. José Artés de Arcos, 1", "h": "10:30-13:30 / 17:30-20:30", "st": false, "te": "Web propia", "inc": 1},
+      {"id": 80, "n": "Malamúsica Discos", "m": "Jerez de la Frontera", "p": "Cádiz", "c": "Andalucía", "d": "C. Medina, 10", "h": "10:00-13:30 / 18:00-20:30", "st": false, "te": "Solo etiqueta (sin URL)", "inc": 0},
+      {"id": 81, "n": "Delta Records", "m": "Eivissa", "p": "Illes Balears", "c": "Illes Balears", "d": "Av/ Espanya, 7", "h": "Sin horario", "st": false, "te": "Facebook", "inc": 1},
+      {"id": 82, "n": "Mais Vinilo", "m": "Palma", "p": "Illes Balears", "c": "Illes Balears", "d": "Passatge Antoni Torrandell, 2, bajos 14", "h": "10:30-14:00 / 16:30-20:30", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 83, "n": "Espai Xocolat", "m": "Palma", "p": "Illes Balears", "c": "Illes Balears", "d": "Carrer de Font i Monteros, 18", "h": "10:00-13:30 / 17:30-20:30", "st": false, "te": "Web propia", "inc": 0},
+      {"id": 84, "n": "Purple Haze", "m": "Palma", "p": "Illes Balears", "c": "Illes Balears", "d": "Carrer de la Posada de la Real, 2, bajos", "h": "10:00-18:30", "st": false, "te": "Web propia", "inc": 0}
+    ];
+
+    // Alertas de hemeroteca para IDs específicos
+    const PRESS_ALERTS = {
+      77: "Cierre anunciado en mayo de 2026 por jubilación tras 51 años (Telecinco).",
+      28: "Cierre de la tienda física 'roja' en julio de 2025; mantiene vertiente online (Ara / Time Out).",
+      50: "Posible traslado tras 60 años en Callao (Time Out, agosto de 2025)."
+    };
+
+    // Las 17 comunidades autónomas de España (incluyendo las 3 con 0 registros)
+    const ALL_CCAA = [
+      "Cataluña",
+      "Comunidad de Madrid",
+      "Andalucía",
+      "Galicia",
+      "Comunitat Valenciana",
+      "País Vasco",
+      "Illes Balears",
+      "Castilla y León",
+      "Región de Murcia",
+      "Aragón",
+      "Asturias",
+      "Cantabria",
+      "La Rioja",
+      "Navarra",
+      "Canarias",
+      "Extremadura",
+      "Castilla-La Mancha"
+    ];
+
+    // Estado de la aplicación
+    const state = {
+      activeTab: 'mapa',
+      selectedCCAA: null,
+      quickFilter: 'all',
+      searchQuery: '',
+      augeSubview: 'unidades',
+      segmentType: 'schedule', // 'digital' o 'schedule'
+      segmentValue: 'Solo tardes de 16:00 a 20:30'
+    };
+
+    // Utilidad para normalizar texto en búsquedas (ignora tildes y mayúsculas)
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    // Utilidad para escapar HTML
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 2. NAVEGACIÓN DE PESTAÑAS
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        state.activeTab = target;
+
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const isSelected = b.dataset.tab === target;
+          b.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          b.classList.toggle('text-ink', isSelected);
+          b.classList.toggle('font-semibold', isSelected);
+          b.classList.toggle('text-muted', !isSelected);
+          b.classList.toggle('font-medium', !isSelected);
+        });
+
+        ['mapa', 'auge', 'fragilidad'].forEach(panelId => {
+          document.getElementById(`panel-${panelId}`).classList.toggle('hidden', panelId !== target);
+        });
+
+        if (target === 'auge') {
+          renderAugeSubview();
+        }
+      });
+    });
+
+    // =========================================================================
+    // 3. PESTAÑA 1: MAPA TERRITORIAL (17 CC.AA.) Y EXPLORADOR
+    // =========================================================================
+    function getCCAACounts() {
+      const counts = {};
+      ALL_CCAA.forEach(c => counts[c] = 0);
+      STORES.forEach(s => {
+        if (counts[s.c] !== undefined) counts[s.c]++;
+      });
+      return ALL_CCAA.map(name => ({ name, count: counts[name] }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
+    }
+
+    function renderCCAABars() {
+      const container = document.getElementById('ccaa-bars');
+      const data = getCCAACounts();
+      const maxCount = 20; // Cataluña
+
+      container.innerHTML = data.map(item => {
+        const isSelected = state.selectedCCAA === item.name;
+        const isZero = item.count === 0;
+        const isRed = item.name === 'Cataluña' || item.name === 'Comunidad de Madrid';
+        const isMurcia = item.name === 'Región de Murcia';
+
+        let barColor = 'bg-stone-500';
+        if (isRed) barColor = 'bg-editorial';
+        else if (isMurcia) barColor = 'bg-amberAlert';
+        else if (isZero) barColor = 'bg-stone-200';
+
+        const widthPct = isZero ? 0 : Math.max(4, (item.count / maxCount) * 100);
+        const dimOthers = state.selectedCCAA && !isSelected ? 'opacity-45' : 'opacity-100';
+
+        return `
+          <button
+            type="button"
+            data-ccaa="${escapeHtml(item.name)}"
+            class="ccaa-row w-full text-left group flex items-center gap-2.5 py-1 px-2 -mx-2 rounded-lg transition-all cursor-pointer ${isSelected ? 'bg-editorialSoft ring-1 ring-editorial/30' : 'hover:bg-paper'} ${dimOthers}"
+          >
+            <span class="w-36 sm:w-40 text-xs truncate ${isSelected ? 'font-bold text-editorial' : (isZero ? 'text-stone-400' : 'font-medium text-ink')}">
+              ${escapeHtml(item.name)}
+            </span>
+            <div class="flex-1 h-5 bg-stone-100 rounded-md overflow-hidden relative flex items-center">
+              ${!isZero ? `<div class="bar-fill h-full rounded-md ${barColor}" style="width: ${widthPct}%"></div>` : ''}
+              ${isZero ? `<span class="text-[11px] text-stone-400 pl-2 italic">0 (sin registro)</span>` : ''}
+            </div>
+            <span class="w-7 text-right text-xs tabular-nums ${isSelected ? 'font-bold text-editorial' : (isZero ? 'text-stone-400' : 'font-semibold text-ink')}">
+              ${item.count}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      // Eventos de clic en barras
+      container.querySelectorAll('.ccaa-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const ccaa = row.dataset.ccaa;
+          state.selectedCCAA = (state.selectedCCAA === ccaa) ? null : ccaa;
+          // Si se pulsa una CCAA distinta de Murcia mientras está el filtro rápido de Murcia, volvemos a 'all'
+          if (state.selectedCCAA && state.quickFilter === 'murcia' && state.selectedCCAA !== 'Región de Murcia') {
+            setQuickFilter('all', false);
+          }
+          updateExplorer();
+        });
+      });
+
+      // Botón de limpiar filtro CCAA
+      const btnClear = document.getElementById('btn-clear-ccaa');
+      const banner = document.getElementById('active-ccaa-banner');
+      if (state.selectedCCAA) {
+        btnClear.classList.remove('hidden');
+        banner.classList.remove('hidden');
+        document.getElementById('active-ccaa-name').textContent = state.selectedCCAA;
+      } else {
+        btnClear.classList.add('hidden');
+        banner.classList.add('hidden');
+      }
+    }
+
+    function getFilteredStores() {
+      const q = normalizeText(state.searchQuery.trim());
+      return STORES.filter(s => {
+        if (state.selectedCCAA && s.c !== state.selectedCCAA) return false;
+        if (state.quickFilter === 'tarde' && !s.st) return false;
+        if (state.quickFilter === 'web' && s.te !== 'Web propia') return false;
+        if (state.quickFilter === 'cierres' && !PRESS_ALERTS[s.id]) return false;
+        if (state.quickFilter === 'murcia' && s.c !== 'Región de Murcia') return false;
+
+        if (q) {
+          const haystack = normalizeText(`${s.n} ${s.m} ${s.p} ${s.c} ${s.d}`);
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderStoreCard(s) {
+      const pressNote = PRESS_ALERTS[s.id];
+      const hasAddress = s.d && s.d.trim() !== '';
+      const isNoSchedule = s.h === 'Sin horario';
+
+      return `
+        <article class="p-3.5 sm:p-4 rounded-xl border ${pressNote ? 'border-editorial/35 bg-editorialSoft/40' : 'border-hairline bg-paper/50 hover:bg-white'} transition-colors">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-[15px] font-bold text-ink leading-snug">${escapeHtml(s.n)}</h3>
+              <p class="text-xs text-muted mt-0.5">
+                <span class="font-medium text-ink">${escapeHtml(s.m)}</span> (${escapeHtml(s.p)}) · ${escapeHtml(s.c)}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${s.st ? `<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amberSoft text-amberAlert border border-amberAlert/30">Solo tarde</span>` : ''}
+              <span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-white text-muted border border-hairline">
+                ${escapeHtml(s.te)}
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-muted">
+            <div class="flex items-start gap-1.5">
+              <span class="text-stone-400 shrink-0">Dirección:</span>
+              <span class="${hasAddress ? 'text-stone-700' : 'italic text-stone-400'}">${hasAddress ? escapeHtml(s.d) : 'Sin dirección registrada'}</span>
+            </div>
+            <div class="flex items-start gap-1.5">
+              <span class="text-stone-400 shrink-0">Horario:</span>
+              <span class="${isNoSchedule ? 'italic text-stone-400' : 'text-stone-700'}">${escapeHtml(s.h)}</span>
+            </div>
+          </div>
+
+          ${pressNote ? `
+            <div class="mt-2.5 pt-2 border-t border-editorial/15 flex items-start gap-2 text-xs text-editorial">
+              <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-editorial text-white rounded shrink-0 mt-0.5">Hemeroteca</span>
+              <span class="leading-snug">${escapeHtml(pressNote)}</span>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    function updateExplorer() {
+      renderCCAABars();
+      const filtered = getFilteredStores();
+      const counter = document.getElementById('explorer-counter');
+      counter.textContent = `Mostrando ${filtered.length} de ${STORES.length} tiendas`;
+
+      const listEl = document.getElementById('stores-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-xl border border-dashed border-hairline bg-paper">
+            <p class="text-sm font-semibold text-ink">No hay tiendas que coincidan con este filtro</p>
+            <p class="text-xs text-muted mt-1">Prueba a limpiar la búsqueda o seleccionar otra comunidad autónoma.</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = filtered.map(renderStoreCard).join('');
+      }
+    }
+
+    function setQuickFilter(filterKey, shouldUpdate = true) {
+      state.quickFilter = filterKey;
+      document.querySelectorAll('.qf-btn').forEach(btn => {
+        const active = btn.dataset.filter === filterKey;
+        btn.className = active
+          ? 'qf-btn px-3 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer bg-ink text-white border-ink'
+          : 'qf-btn px-3 py-1.5 text-xs font-medium rounded-full border transition-colors cursor-pointer bg-paper text-ink border-hairline hover:border-stone-400';
+      });
+      if (shouldUpdate) updateExplorer();
+    }
+
+    // Listeners Pestaña 1
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      updateExplorer();
+    });
+
+    document.querySelectorAll('.qf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.filter;
+        if (key === 'murcia') {
+          state.selectedCCAA = null;
+        }
+        setQuickFilter(key, true);
+      });
+    });
+
+    document.getElementById('btn-clear-ccaa').addEventListener('click', () => {
+      state.selectedCCAA = null;
+      updateExplorer();
+    });
+    document.getElementById('banner-clear-ccaa').addEventListener('click', () => {
+      state.selectedCCAA = null;
+      updateExplorer();
+    });
+
+    // Exportar CSV real (con BOM UTF-8 para tildes en Excel)
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const filtered = getFilteredStores();
+      const headers = ['ID', 'Tienda', 'Municipio', 'Provincia', 'Comunidad Autónoma', 'Dirección', 'Horario', 'Solo tarde', 'Canal digital', 'Alerta hemeroteca'];
+      const rows = filtered.map(s => [
+        s.id,
+        s.n,
+        s.m,
+        s.p,
+        s.c,
+        s.d,
+        s.h,
+        s.st ? 'Sí' : 'No',
+        s.te,
+        PRESS_ALERTS[s.id] || ''
+      ]);
+
+      const csvContent = '\uFEFF' + [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tiendas_vinilo_espana_${filtered.length}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // =========================================================================
+    // 4. PESTAÑA 2: EL AUGE, CON MATICES (3 GRÁFICOS SVG INTERACTIVOS)
+    // =========================================================================
+    const tooltip = document.getElementById('svg-tooltip');
+
+    function showTooltip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.opacity = '1';
+      const pad = 14;
+      let left = evt.clientX + pad;
+      let top = evt.clientY - 12;
+      const rect = tooltip.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 12) {
+        left = evt.clientX - rect.width - pad;
+      }
+      if (top + rect.height > window.innerHeight - 12) {
+        top = window.innerHeight - rect.height - 12;
+      }
+      tooltip.style.left = `${Math.max(8, left)}px`;
+      tooltip.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.style.opacity = '0';
+    }
+
+    function bindSvgTooltips(container) {
+      container.querySelectorAll('[data-tip]').forEach(el => {
+        el.addEventListener('mousemove', (e) => showTooltip(e, el.dataset.tip));
+        el.addEventListener('mouseenter', (e) => showTooltip(e, el.dataset.tip));
+        el.addEventListener('mouseleave', hideTooltip);
+      });
+    }
+
+    function renderAugeSubview() {
+      const titleEl = document.getElementById('auge-title');
+      const subEl = document.getElementById('auge-subtitle');
+      const chartEl = document.getElementById('auge-chart-container');
+      const noteEl = document.getElementById('auge-note');
+
+      if (state.augeSubview === 'unidades') {
+        titleEl.textContent = 'Unidades de vinilo vendidas en España (2020-2025)';
+        subEl.textContent = 'En millones de ejemplares. El formato crece un 77,8 % respecto a 2020, pero acusó un retroceso del 8 % en 2024 antes del rebote de 2025.';
+
+        const data = [
+          { year: '2020*', val: 1.23, color: '#A8A29E', tip: '<strong>2020*: 1,23 M de unidades</strong><br/>Cifra derivada de la variación 2025/2020 (+77,8 %).' },
+          { year: '2023', val: 1.81, color: '#78716C', tip: '<strong>2023: 1,81 M de unidades</strong><br/>Pico previo al ajuste de 2024.' },
+          { year: '2024', val: 1.67, color: '#A8A29E', tip: '<strong>2024: 1,67 M de unidades</strong><br/>Bache del -8 % respecto a 2023 (1,667 M exactos).' },
+          { year: '2025', val: 2.18, color: '#C0392B', tip: '<strong>2025: 2,18 M de unidades</strong><br/>+30 % vs 2024 y +77,8 % vs 2020.' }
+        ];
+
+        const W = 720, H = 310, padL = 54, padR = 30, padT = 48, padB = 46;
+        const chartW = W - padL - padR;
+        const chartH = H - padT - padB;
+        const maxV = 2.5;
+        const barW = 86;
+        const step = chartW / data.length;
+
+        let gridLines = '';
+        [0, 0.5, 1.0, 1.5, 2.0, 2.5].forEach(v => {
+          const y = padT + chartH - (v / maxV) * chartH;
+          gridLines += `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === 0 ? '#141414' : '#E5E5DF'}" stroke-width="${v === 0 ? 1.2 : 1}" ${v > 0 ? 'stroke-dasharray="3,3"' : ''} />
+            <text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="#78716C" font-size="11">${v.toFixed(1).replace('.', ',')} M</text>
+          `;
+        });
+
+        let bars = '';
+        data.forEach((d, i) => {
+          const cx = padL + step * i + step / 2;
+          const x = cx - barW / 2;
+          const h = (d.val / maxV) * chartH;
+          const y = padT + chartH - h;
+          bars += `
+            <g class="cursor-pointer transition-opacity hover:opacity-85" data-tip="${escapeHtml(d.tip)}">
+              <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${d.color}" />
+              <text x="${cx}" y="${y - 9}" text-anchor="middle" fill="${d.year === '2025' ? '#C0392B' : '#141414'}" font-size="13" font-weight="700">${d.val.toFixed(2).replace('.', ',')} M</text>
+              <text x="${cx}" y="${padT + chartH + 22}" text-anchor="middle" fill="#141414" font-size="12" font-weight="600">${d.year}</text>
+            </g>
+          `;
+        });
+
+        // Anotaciones editoriales
+        const x2024 = padL + step * 2 + step / 2;
+        const x2025 = padL + step * 3 + step / 2;
+        const annotations = `
+          <text x="${x2024}" y="${padT + 38}" text-anchor="middle" fill="#57534E" font-size="11" font-weight="600">Bache (-8 %)</text>
+          <text x="${x2025}" y="${padT - 20}" text-anchor="middle" fill="#C0392B" font-size="11" font-weight="700">+30 % vs 2024</text>
+        `;
+
+        chartEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto max-w-[760px] mx-auto block">
+            ${gridLines}
+            ${bars}
+            ${annotations}
+          </svg>
+        `;
+        noteEl.innerHTML = `<strong class="text-ink">Nota metodológica:</strong> Los años 2021 y 2022 no constan en la serie homogénea consultada. El dato de 2020 (1,23 M) se deriva del incremento del +77,8 % entre 2020 y 2025. Las cifras proceden de Promusicae vía prensa y miden ventas de productores, sin incluir el mercado de segunda mano.`;
+      }
+      else if (state.augeSubview === 'peso') {
+        titleEl.textContent = 'El vinilo supone el 69,2 % de las ventas físicas, pero solo el 7,1 % del negocio total';
+        subEl.textContent = 'Reparto de ingresos del mercado discográfico español en 2025 (409,5 millones de euros en valor industria).';
+
+        const data = [
+          { label: 'Digital y resto', eur: '367,8 M€', pct: 89.8, color: '#D6D3CD', text: '#141414', tip: '<strong>Digital y resto: 367,8 M€ (89,8 %)</strong><br/>Streaming, descargas y derechos conexos dominan nueve de cada diez euros.' },
+          { label: 'Vinilo', eur: '28,9 M€', pct: 7.1, color: '#C0392B', text: '#C0392B', tip: '<strong>Vinilo: 28,9 M€ (7,1 %)</strong><br/>+44,9 % interanual. Aporta el 69,2 % del total físico (41,7 M€).' },
+          { label: 'CD y otros físicos', eur: '12,8 M€', pct: 3.1, color: '#78716C', text: '#57534E', tip: '<strong>CD y otros físicos: 12,8 M€ (3,1 %)</strong><br/>El CD aportó 12,6 M€ en 2025.' }
+        ];
+
+        const W = 720, H = 240, padL = 165, padR = 95, padT = 24, padB = 34;
+        const chartW = W - padL - padR;
+
+        let rows = '';
+        data.forEach((d, i) => {
+          const y = padT + i * 62;
+          const bw = Math.max(8, (d.pct / 100) * chartW);
+          rows += `
+            <g class="cursor-pointer transition-opacity hover:opacity-85" data-tip="${escapeHtml(d.tip)}">
+              <text x="${padL - 12}" y="${y + 18}" text-anchor="end" fill="#141414" font-size="13" font-weight="600">${d.label}</text>
+              <text x="${padL - 12}" y="${y + 34}" text-anchor="end" fill="#78716C" font-size="11">${d.eur}</text>
+              <rect x="${padL}" y="${y + 4}" width="${chartW}" height="34" rx="5" fill="#F4F3EE" />
+              <rect x="${padL}" y="${y + 4}" width="${bw}" height="34" rx="5" fill="${d.color}" />
+              <text x="${padL + bw + 10}" y="${y + 26}" fill="${d.text}" font-size="13" font-weight="700">${d.pct.toFixed(1).replace('.', ',')} %</text>
+            </g>
+          `;
+        });
+
+        chartEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto max-w-[760px] mx-auto block">
+            ${rows}
+          </svg>
+        `;
+        noteEl.innerHTML = `<strong class="text-ink">Serie rota en euros:</strong> Desde 2025 Promusicae publica sus ingresos en <em>valor industria</em> (sin IVA ni márgenes comerciales), por lo que las cifras en euros no son directamente comparables con las de ejercicios anteriores publicados en PVP.`;
+      }
+      else {
+        titleEl.textContent = 'El vacío censal: cuatro directorios, cuatro cifras';
+        subEl.textContent = 'Número de tiendas de discos recogidas según distintos listados colaborativos y bases de datos (2026).';
+
+        const data = [
+          { label: 'Vinilogy (oct. 2026)', val: 34, color: '#A8A29E', tip: '<strong>Vinilogy (oct. 2026): 34 tiendas</strong><br/>Recuento inicial de tiendas independientes.' },
+          { label: 'Vinilogy (actualización)', val: 67, color: '#A8A29E', tip: '<strong>Vinilogy (actualización): 67 tiendas</strong><br/>Tras ampliar su directorio colaborativo.' },
+          { label: 'Nuestra base de datos', val: 84, color: '#C0392B', tip: '<strong>Nuestra base de datos: 84 tiendas</strong><br/>Muestra normalizada en España con 35 incidencias abiertas.' },
+          { label: 'Vinyl Radar (ES y PT)', val: 147, color: '#78716C', tip: '<strong>Vinyl Radar: 147 tiendas</strong><br/>Incluye establecimientos de España y Portugal.' },
+          { label: 'DigSpain', val: 236, color: '#57534E', tip: '<strong>DigSpain: 236 referencias</strong><br/>Directorio amplio con criterios heterogéneos.' }
+        ];
+
+        const W = 720, H = 290, padL = 195, padR = 65, padT = 18, padB = 24;
+        const chartW = W - padL - padR;
+        const maxV = 250;
+
+        let rows = '';
+        data.forEach((d, i) => {
+          const y = padT + i * 50;
+          const bw = (d.val / maxV) * chartW;
+          const isOurs = d.label === 'Nuestra base de datos';
+          rows += `
+            <g class="cursor-pointer transition-opacity hover:opacity-85" data-tip="${escapeHtml(d.tip)}">
+              <text x="${padL - 12}" y="${y + 22}" text-anchor="end" fill="${isOurs ? '#C0392B' : '#141414'}" font-size="12.5" font-weight="${isOurs ? '700' : '500'}">${d.label}</text>
+              <rect x="${padL}" y="${y + 5}" width="${bw}" height="26" rx="4" fill="${d.color}" />
+              <text x="${padL + bw + 9}" y="${y + 23}" fill="${isOurs ? '#C0392B' : '#141414'}" font-size="13" font-weight="700">${d.val}</text>
+            </g>
+          `;
+        });
+
+        chartEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto max-w-[760px] mx-auto block">
+            ${rows}
+          </svg>
+        `;
+        noteEl.innerHTML = `<strong class="text-ink">Por qué no coinciden:</strong> La ausencia de un censo oficial y el reciente cambio de epígrafes de la CNAE-2025 (Real Decreto 10/2025) hacen que cada directorio aplique criterios distintos (incluir o no tiendas online, librerías con sección de vinilo o comercios de segunda mano).`;
+      }
+
+      bindSvgTooltips(chartEl);
+    }
+
+    document.querySelectorAll('.subview-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.augeSubview = btn.dataset.subview;
+        document.querySelectorAll('.subview-btn').forEach(b => {
+          const active = b.dataset.subview === state.augeSubview;
+          b.className = active
+            ? 'subview-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border transition-all cursor-pointer bg-ink text-white border-ink'
+            : 'subview-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-all cursor-pointer bg-paper text-muted border-hairline hover:text-ink';
+        });
+        renderAugeSubview();
+      });
+    });
+
+    // =========================================================================
+    // 5. PESTAÑA 3: LA FRAGILIDAD DEL MOSTRADOR (CLICABLE)
+    // =========================================================================
+    const DIGITAL_ORDER = [
+      "Solo etiqueta (sin URL)",
+      "Web propia",
+      "Facebook",
+      "Ficha Record Store Day",
+      "Discogs",
+      "Blog",
+      "Bandcamp",
+      "Sin enlace"
+    ];
+
+    function getScheduleCategory(s) {
+      if (s.st) return 'Solo tardes de 16:00 a 20:30';
+      if (s.h === 'Sin horario') return 'Sin horario publicado';
+      return 'Jornada partida o continua';
+    }
+
+    function renderFragilidad() {
+      // Panel A: Presencia digital
+      const digitalCounts = {};
+      DIGITAL_ORDER.forEach(k => digitalCounts[k] = 0);
+      STORES.forEach(s => {
+        if (digitalCounts[s.te] !== undefined) digitalCounts[s.te]++;
+      });
+
+      const digitalEl = document.getElementById('digital-bars');
+      digitalEl.innerHTML = DIGITAL_ORDER.map(label => {
+        const count = digitalCounts[label];
+        const pct = ((count / STORES.length) * 100).toFixed(1).replace('.', ',');
+        const widthPct = Math.max(4, (count / 31) * 100);
+        const isSelected = state.segmentType === 'digital' && state.segmentValue === label;
+        const isWeb = label === 'Web propia';
+
+        return `
+          <button
+            type="button"
+            data-seg-type="digital"
+            data-seg-val="${escapeHtml(label)}"
+            class="seg-btn w-full text-left p-2 -mx-2 rounded-lg transition-all cursor-pointer ${isSelected ? 'bg-editorialSoft ring-1 ring-editorial/30' : 'hover:bg-paper'}"
+          >
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="${isSelected ? 'font-bold text-editorial' : 'font-medium text-ink'}">${escapeHtml(label)}</span>
+              <span class="tabular-nums text-muted"><strong class="text-ink">${count}</strong> (${pct} %)</span>
+            </div>
+            <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden">
+              <div class="bar-fill h-full rounded-full ${isSelected ? 'bg-editorial' : (isWeb ? 'bg-ink' : 'bg-stone-400')}" style="width: ${widthPct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Panel B: Patrón horario
+      const schedOrder = [
+        'Jornada partida o continua',
+        'Solo tardes de 16:00 a 20:30',
+        'Sin horario publicado'
+      ];
+      const schedCounts = {
+        'Jornada partida o continua': 0,
+        'Solo tardes de 16:00 a 20:30': 0,
+        'Sin horario publicado': 0
+      };
+      STORES.forEach(s => schedCounts[getScheduleCategory(s)]++);
+
+      const schedEl = document.getElementById('schedule-bars');
+      schedEl.innerHTML = schedOrder.map(label => {
+        const count = schedCounts[label];
+        const pct = ((count / STORES.length) * 100).toFixed(1).replace('.', ',');
+        const widthPct = Math.max(8, (count / 68) * 100);
+        const isSelected = state.segmentType === 'schedule' && state.segmentValue === label;
+        const isTarde = label === 'Solo tardes de 16:00 a 20:30';
+
+        let barColor = 'bg-stone-500';
+        if (isSelected) barColor = isTarde ? 'bg-amberAlert' : 'bg-editorial';
+        else if (isTarde) barColor = 'bg-amberAlert';
+
+        return `
+          <button
+            type="button"
+            data-seg-type="schedule"
+            data-seg-val="${escapeHtml(label)}"
+            class="seg-btn w-full text-left p-2.5 -mx-2 rounded-lg transition-all cursor-pointer ${isSelected ? (isTarde ? 'bg-amberSoft ring-1 ring-amberAlert/35' : 'bg-editorialSoft ring-1 ring-editorial/30') : 'hover:bg-paper'}"
+          >
+            <div class="flex items-center justify-between text-xs sm:text-[13px] mb-1.5">
+              <span class="${isSelected ? (isTarde ? 'font-bold text-amberAlert' : 'font-bold text-editorial') : 'font-medium text-ink'}">${escapeHtml(label)}</span>
+              <span class="tabular-nums text-muted"><strong class="text-ink">${count}</strong> (${pct} %)</span>
+            </div>
+            <div class="w-full h-3.5 bg-stone-100 rounded-full overflow-hidden">
+              <div class="bar-fill h-full rounded-full ${barColor}" style="width: ${widthPct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Eventos de clic en ambos paneles
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.segmentType = btn.dataset.segType;
+          state.segmentValue = btn.dataset.segVal;
+          renderFragilidad();
+        });
+      });
+
+      // Renderizar el listado de tiendas del segmento activo
+      const matched = STORES.filter(s => {
+        if (state.segmentType === 'digital') return s.te === state.segmentValue;
+        return getScheduleCategory(s) === state.segmentValue;
+      });
+
+      document.getElementById('segment-title').textContent = `${state.segmentValue} (${matched.length} ${matched.length === 1 ? 'tienda' : 'tiendas'})`;
+      document.getElementById('segment-stores').innerHTML = matched.map(s => `
+        <div class="p-3.5 rounded-xl border border-hairline bg-paper/60">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="text-sm font-bold text-ink leading-snug">${escapeHtml(s.n)}</h4>
+            ${s.st ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amberSoft text-amberAlert border border-amberAlert/30 shrink-0">Solo tarde</span>` : ''}
+          </div>
+          <p class="text-xs text-muted mt-0.5">${escapeHtml(s.m)} (${escapeHtml(s.p)})</p>
+          <p class="text-[11px] text-stone-500 mt-1.5">Horario: <span class="text-stone-700">${escapeHtml(s.h)}</span></p>
+          <p class="text-[11px] text-stone-500">Canal: <span class="text-stone-700">${escapeHtml(s.te)}</span></p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. INICIALIZACIÓN
+    // =========================================================================
+    updateExplorer();
+    renderAugeSubview();
+    renderFragilidad();
+  </script>
+</body>
+</html>
