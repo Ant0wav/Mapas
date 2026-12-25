@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa y buscador de las 84 tiendas de vinilo en España</title>
+<style>
+  :root {
+    --red: #c0392b;
+    --red-soft: #fdf2f2;
+    --amber: #d97706;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --bg: #ffffff;
+    --panel: #f9fafb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 22px 24px 18px;
+    line-height: 1.45;
+  }
+  .kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: #9ca3af; }
+  .btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+  .btn-csv {
+    background: #111827;
+    color: #fff;
+    border-color: #111827;
+    font-size: 12px;
+  }
+  .btn-csv:hover { background: #374151; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+
+  .ccaa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .ccaa-row {
+    display: grid;
+    grid-template-columns: 145px 1fr 34px;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .ccaa-row:hover { background: #f3f4f6; }
+  .ccaa-row.selected { background: var(--red-soft); outline: 1px solid #fecaca; }
+  .ccaa-name { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ccaa-track { background: #f1f5f9; height: 14px; border-radius: 3px; overflow: hidden; }
+  .ccaa-bar { height: 100%; border-radius: 3px; transition: width 0.3s; }
+  .ccaa-num { font-size: 12px; font-weight: 700; text-align: right; color: var(--ink); }
+  .ccaa-zero { color: #9ca3af; font-weight: 400; font-style: italic; }
+
+  .explorer {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    height: 445px;
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .search-input {
+    flex: 1;
+    padding: 8px 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--red); }
+  .filter-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .clear-link {
+    color: var(--red);
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    font-size: 12px;
+  }
+  .cards-scroll {
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+  }
+  .store-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .store-card.prensa { border-left: 3px solid var(--red); background: #fffafa; }
+  .sc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .sc-name { font-weight: 700; font-size: 13.5px; color: var(--ink); }
+  .sc-loc { font-size: 11.5px; color: var(--muted); }
+  .sc-addr { font-size: 12px; color: #4b5563; margin-top: 3px; }
+  .sc-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #f3f4f6;
+    color: #374151;
+    font-weight: 600;
+  }
+  .badge-red { background: var(--red-soft); color: var(--red); }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+
+  /* Directory comparison view */
+  .dir-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px;
+  }
+  .dir-row {
+    margin-bottom: 14px;
+  }
+  .dir-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .dir-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .dir-track { height: 24px; background: #e5e7eb; border-radius: 5px; overflow: hidden; }
+  .dir-fill {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 5px;
+  }
+  .footnote {
+    margin-top: 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+</style>
+</head>
+<body>
+  <div class="kicker">Mapa territorial y buscador · 84 establecimientos</div>
+  <h1>Cataluña y Madrid concentran el 42,9 % de las tiendas recopiladas</h1>
+  <p class="subtitle">Haz clic en cualquier comunidad autónoma (en rojo, los dos polos dominantes; en ámbar, la Comunitat Valenciana) o busca por ciudad, tienda o código postal.</p>
+
+  <div class="top-bar">
+    <div class="tabs">
+      <button class="btn active" id="tMap" onclick="setMode('map')">Distribución por CC.AA. y buscador</button>
+      <button class="btn" id="tDir" onclick="setMode('dir')">¿Por qué nadie sabe cuántas hay? (4 directorios)</button>
+    </div>
+    <button class="btn btn-csv" onclick="downloadCSV()">↓ Descargar datos (CSV)</button>
+  </div>
+
+  <!-- VISTA MAPA -->
+  <div class="view active" id="vMap">
+    <div class="split">
+      <div class="ccaa-list" id="ccaaList"></div>
+      <div class="explorer">
+        <div class="search-row">
+          <input type="text" id="q" class="search-input" placeholder="Buscar tienda, ciudad o CP (ej. Alicante, València, 28012)..." oninput="renderCards()">
+        </div>
+        <div class="filter-status">
+          <span id="countText">Mostrando 84 tiendas</span>
+          <button class="clear-link" id="clearBtn" style="display:none" onclick="clearFilters()">Ver todas</button>
+        </div>
+        <div class="cards-scroll" id="cardsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISTA DIRECTORIOS -->
+  <div class="view" id="vDir">
+    <div class="dir-box">
+      <p style="font-size:13.5px;color:#374151;margin-bottom:16px;">
+        Al no existir un censo oficial de tiendas de discos, cada directorio independiente arroja una cifra distinta según qué incluye (tiendas físicas puras, vendedores online, cadenas o Portugal):
+      </p>
+      <div class="dir-row">
+        <div class="dir-head"><span>Vinilogy (octubre de 2026) <span class="dir-sub">· Tiendas independientes (lanzamiento)</span></span><span>34</span></div>
+        <div class="dir-track"><div class="dir-fill" style="width:14.4%;background:#94a3b8;">34</div></div>
+      </div>
+      <div class="dir-row">
+        <div class="dir-head"><span>Vinilogy (actualización) <span class="dir-sub">· Buscador de tiendas independientes</span></span><span>67</span></div>
+        <div class="dir-track"><div class="dir-fill" style="width:28.4%;background:#64748b;">67</div></div>
+      </div>
+      <div class="dir-row">
+        <div class="dir-head"><span style="color:#c0392b">Base de datos propia <span class="dir-sub">· Muestra depurada y normalizada (España)</span></span><span style="color:#c0392b">84</span></div>
+        <div class="dir-track"><div class="dir-fill" style="width:35.6%;background:#c0392b;">84 tiendas</div></div>
+      </div>
+      <div class="dir-row">
+        <div class="dir-head"><span>Vinyl Radar (Keep Them Spinning) <span class="dir-sub">· Incluye España y Portugal</span></span><span>147</span></div>
+        <div class="dir-track"><div class="dir-fill" style="width:62.3%;background:#475569;">147</div></div>
+      </div>
+      <div class="dir-row">
+        <div class="dir-head"><span>DigSpain <span class="dir-sub">· Listado amplio sin depurar (criterios no verificados)</span></span><span>236</span></div>
+        <div class="dir-track"><div class="dir-fill" style="width:100%;background:#1e293b;">236</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Fuente: Base de datos propia (84 tiendas, oct. 2026) y directorios Vinilogy, Vinyl Radar y DigSpain. Muestra no censal: los ceros en Canarias, Extremadura y Castilla-La Mancha reflejan ausencia en esta recopilación.
+  </div>
+
+<script>
+const STORES = [{"id": 1, "n": "Disc Precio", "m": "Santiago de Compostela", "p": "A Coruña", "c": "Galicia", "cp": "15701", "d": "R. de Santiago de Chile, 13, Bajo", "polo": "Resto de España", "ph": "Jornada partida", "hd": "8.0 h", "h": "10:00-14:00 / 17:00-21:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 2, "n": "La Galleta Music Shop", "m": "A Coruña", "p": "A Coruña", "c": "Galicia", "cp": "Sin CP", "d": "C/ Estrecha de San Andrés s/n, bajo 2", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.5 h", "h": "10:30-14:00 / 17:00-20:00", "pd": "Solo redes o plataformas", "cd": "Discogs", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 3, "n": "El Beasto Shop", "m": "A Coruña", "p": "A Coruña", "c": "Galicia", "cp": "Sin CP", "d": "Sin dirección", "polo": "Resto de España", "ph": "Sin horario publicado", "hd": "Sin dato completo", "h": "Sin horario", "pd": "Solo redes o plataformas", "cd": "Blog", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 4, "n": "Don Disco", "m": "Sevilla", "p": "Sevilla", "c": "Andalucía", "cp": "41005", "d": "C/ Mariano Benlliure, 100", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.0 h", "h": "09:30-13:30 / 17:30-20:30", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 5, "n": "Muralla Discos", "m": "Lugo", "p": "Lugo", "c": "Galicia", "cp": "27001", "d": "C/ de Progreso, 42", "polo": "Resto de España", "ph": "Jornada partida", "hd": "5.2 h", "h": "11:15-13:30 / 17:00-20:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 6, "n": "Pick-up discos", "m": "Vigo", "p": "Pontevedra", "c": "Galicia", "cp": "36202", "d": "C/ de Progreso, 14, bajo derecha", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.0 h", "h": "10:00-13:30 / 17:00-20:30", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 7, "n": "La Cueva", "m": "Vigo", "p": "Pontevedra", "c": "Galicia", "cp": "Sin CP", "d": "C/ Gamboa, 3 (junto a la Colegiata, Casco Viejo)", "polo": "Resto de España", "ph": "Jornada partida", "hd": "5.5 h", "h": "11:30-14:00 / 17:30-20:30", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 8, "n": "Honky Tonk", "m": "Vigo", "p": "Pontevedra", "c": "Galicia", "cp": "36202", "d": "Rúa da Falperra, 18", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.0 h", "h": "10:30-14:00 / 17:00-20:30", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 9, "n": "Bonus Track", "m": "Ourense", "p": "Ourense", "c": "Galicia", "cp": "32003", "d": "Rúa Sáenz Díez, 16", "polo": "Resto de España", "ph": "Solo tardes (media jornada)", "hd": "3.0 h", "h": "17:00-20:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 10, "n": "La Bomba Records", "m": "Oviedo", "p": "Asturias", "c": "Asturias", "cp": "33003", "d": "Av. de Santander", "polo": "Resto de España", "ph": "Jornada continua", "hd": "11.0 h", "h": "10:00-21:00", "pd": "Solo redes o plataformas", "cd": "Discogs", "mail": "No", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 11, "n": "Discos Alta Fidelidad", "m": "Oviedo", "p": "Asturias", "c": "Asturias", "cp": "33008", "d": "6 Centro Comercial Otero, Calle Otero, 3", "polo": "Resto de España", "ph": "Jornada partida", "hd": "8.0 h", "h": "10:00-15:00 / 17:00-20:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 12, "n": "Discos Cucos", "m": "Santander", "p": "Cantabria", "c": "Cantabria", "cp": "Sin CP", "d": "C/ Sta. Lucía, 41", "polo": "Resto de España", "ph": "Dato incompleto (solo martes)", "hd": "Sin dato completo", "h": "martes: 11:00-13:30 / 17:30-20:00", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 13, "n": "Power Records", "m": "Bilbao", "p": "Bizkaia", "c": "País Vasco", "cp": "48001", "d": "Villarías Kalea, 5", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.5 h", "h": "10:00-14:00 / 16:30-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 14, "n": "Brixton Denda", "m": "Bilbao", "p": "Bizkaia", "c": "País Vasco", "cp": "48005", "d": "C/ Goienkale, 24", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.5 h", "h": "10:30-14:00 / 17:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 15, "n": "Old Tower Stuff", "m": "Vitoria-Gasteiz", "p": "Álava", "c": "País Vasco", "cp": "01001", "d": "Cuesta de San Vicente, 2, bajo izd.", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.0 h", "h": "11:00-14:00 / 17:00-20:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 16, "n": "Vinylora", "m": "Vitoria-Gasteiz", "p": "Álava", "c": "País Vasco", "cp": "01001", "d": "Hedegile Kalea, 19", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.8 h", "h": "10:30-14:30 / 16:00-19:45", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 17, "n": "Discolaser", "m": "Vitoria-Gasteiz", "p": "Álava", "c": "País Vasco", "cp": "01008", "d": "Gorbea Kalea, 4", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.0 h", "h": "10:00-13:30 / 16:30-20:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 18, "n": "Bloody Mary", "m": "Irun", "p": "Gipuzkoa", "c": "País Vasco", "cp": "20302", "d": "Cipriano Larrañaga Kalea, 9, bajo", "polo": "Resto de España", "ph": "Sin horario publicado", "hd": "Sin dato completo", "h": "Sin horario", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 19, "n": "Dientes Largos Discos", "m": "Pamplona", "p": "Navarra", "c": "Navarra", "cp": "31001", "d": "C. Jarauta, 45", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.0 h", "h": "10:00-13:30 / 16:30-20:00", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 20, "n": "Re-Loop Shop", "m": "Logroño", "p": "La Rioja", "c": "La Rioja", "cp": "26001", "d": "C. de San Juan, 30", "polo": "Resto de España", "ph": "Solo tardes (media jornada)", "hd": "3.0 h", "h": "17:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 21, "n": "Disc Order", "m": "Ponferrada", "p": "León", "c": "Castilla y León", "cp": "24400", "d": "Ctra. Puebla de Sanabria, 104", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.0 h", "h": "10:00-14:00 / 17:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 22, "n": "Discos Longplay", "m": "Salamanca", "p": "Salamanca", "c": "Castilla y León", "cp": "37002", "d": "Calle, R. Mayor, 21", "polo": "Resto de España", "ph": "Sin horario publicado", "hd": "Sin dato completo", "h": "Sin horario", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 23, "n": "Discos Lizard", "m": "León", "p": "León", "c": "Castilla y León", "cp": "24003", "d": "Calle Serranos, 24", "polo": "Resto de España", "ph": "Jornada partida", "hd": "5.0 h", "h": "12:00-14:00 / 18:00-21:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 24, "n": "Picaraza Shop", "m": "Zaragoza", "p": "Zaragoza", "c": "Aragón", "cp": "50003", "d": "C. de las Armas, 78", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.5 h", "h": "10:00-13:30 / 17:30-20:30", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 25, "n": "La Gramola", "m": "Zaragoza", "p": "Zaragoza", "c": "Aragón", "cp": "50003", "d": "C/ de Espoz y Mina, 14", "polo": "Resto de España", "ph": "Jornada continua", "hd": "10.0 h", "h": "11:00-21:00", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 26, "n": "Daily Records", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08001", "d": "Carrer de les Sitges, 10", "polo": "Cataluña y Madrid", "ph": "Jornada continua", "hd": "8.0 h", "h": "12:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 27, "n": "Discos Edison’s", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08015", "d": "Carrer de Rocafort, 117", "polo": "Cataluña y Madrid", "ph": "Jornada continua", "hd": "8.0 h", "h": "13:00-21:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 28, "n": "Revolver Records", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08001", "d": "Carrer de Tallers, 11", "polo": "Cataluña y Madrid", "ph": "Jornada continua", "hd": "11.0 h", "h": "10:00-21:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Alerta en prensa (cierre/traslado)", "inc": 1, "prensa": "Cierre de tienda física «roja» en c/ Tallers (julio 2025)"}, {"id": 29, "n": "Wah Wah Records", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08001", "d": "Carrer de la Riera Baixa, 14", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "6.5 h", "h": "11:00-14:00 / 17:00-20:30", "pd": "Solo redes o plataformas", "cd": "Bandcamp", "mail": "No", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 30, "n": "Discos Paradiso", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08001", "d": "C/ de Ferlandina, 39", "polo": "Cataluña y Madrid", "ph": "Jornada continua", "hd": "9.0 h", "h": "11:00-20:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 31, "n": "El Genio Equivocado", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08012", "d": "C/ de Benet Mercadé, 22, baixos 1ª", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "6.5 h", "h": "10:30-14:00 / 17:00-20:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 32, "n": "Surco", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08012", "d": "Travessera de Gràcia, 144", "polo": "Cataluña y Madrid", "ph": "Sin horario publicado", "hd": "Sin dato completo", "h": "Sin horario", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 33, "n": "Shiva Music", "m": "Tarragona", "p": "Tarragona", "c": "Cataluña", "cp": "43003", "d": "C/ del Còs del Bou, 15", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "6.0 h", "h": "10:00-13:00 / 17:30-20:30", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 34, "n": "BCore Disc", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08012", "d": "Carrer de Montmany, 25", "polo": "Cataluña y Madrid", "ph": "Jornada continua", "hd": "8.0 h", "h": "09:00-17:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 35, "n": "Decibel Discos", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08002", "d": "Carrer d'En Groc, 3, 3 - local 3", "polo": "Cataluña y Madrid", "ph": "Jornada continua", "hd": "8.0 h", "h": "12:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 36, "n": "Disco100", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08024", "d": "Carrer de l'Escorial, 33, bajo 1, local", "polo": "Cataluña y Madrid", "ph": "Solo tardes (media jornada)", "hd": "3.0 h", "h": "17:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 37, "n": "Discos Redondos", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08001", "d": "Carrer de Sant Vicenç, 33", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "7.5 h", "h": "11:00-14:30 / 16:30-20:30", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 38, "n": "Discos Local 3", "m": "Martorell", "p": "Barcelona", "c": "Cataluña", "cp": "08760", "d": "Av. Francesc Riera, 14", "polo": "Cataluña y Madrid", "ph": "Solo tardes (media jornada)", "hd": "3.0 h", "h": "17:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 39, "n": "La Conxita", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08014", "d": "Carrer del Vallespir, 59", "polo": "Cataluña y Madrid", "ph": "Dato incompleto (solo martes)", "hd": "Sin dato completo", "h": "martes: 11:00-14:00 / 17:00-20:00", "pd": "Solo redes o plataformas", "cd": "Ficha Record Store Day", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 40, "n": "Jazz Messengers", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08036", "d": "Còrsega, 202, baixos dreta", "polo": "Cataluña y Madrid", "ph": "Dato incompleto (solo martes)", "hd": "Sin dato completo", "h": "martes: 11:00-14:00 / 16:00-20:30", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 41, "n": "Pere Oriol Records", "m": "Vilanova i la Geltrú", "p": "Barcelona", "c": "Cataluña", "cp": "08800", "d": "Carrer de la Unió, 23", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "6.0 h", "h": "11:00-14:00 / 17:30-20:30", "pd": "Solo redes o plataformas", "cd": "Ficha Record Store Day", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 42, "n": "Espai Records", "m": "Sabadell", "p": "Barcelona", "c": "Cataluña", "cp": "08201", "d": "Carrer de Joan Maragall, 8", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "6.0 h", "h": "10:30-13:30 / 17:30-20:30", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 43, "n": "Piula Discos", "m": "Moià", "p": "Barcelona", "c": "Cataluña", "cp": "08180", "d": "Plaça Major, 11", "polo": "Cataluña y Madrid", "ph": "Solo tardes (media jornada)", "hd": "3.0 h", "h": "17:30-20:30", "pd": "Solo redes o plataformas", "cd": "Ficha Record Store Day", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 44, "n": "Riff Raff Discos", "m": "L'Hospitalet de Llobregat", "p": "Barcelona", "c": "Cataluña", "cp": "08901", "d": "Mercat del Centre, Carrer Rossend Arús, s/n", "polo": "Cataluña y Madrid", "ph": "Dato incompleto (solo martes)", "hd": "Sin dato completo", "h": "martes: 10:00-13:30 / 17:00-20:30", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 45, "n": "Ultra-Local Records", "m": "Barcelona", "p": "Barcelona", "c": "Cataluña", "cp": "08005", "d": "Carrer de Pujades, 113", "polo": "Cataluña y Madrid", "ph": "Solo tardes (media jornada)", "hd": "4.5 h", "h": "16:00-20:30", "pd": "Solo redes o plataformas", "cd": "Blog", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 46, "n": "Discos Babel", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28012", "d": "C/ de la Cruz, 35", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "6.5 h", "h": "11:00-14:30 / 16:30-19:30", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 47, "n": "Escridiscos", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28013", "d": "C/ de las Navas de Tolosa, 4", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "7.0 h", "h": "11:00-14:30 / 17:00-20:30", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 48, "n": "Killer’s Discos", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28013", "d": "C/ de la Montera, 28", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "7.0 h", "h": "10:30-14:00 / 17:00-20:30", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 49, "n": "Bajo el volcán", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "Sin CP", "d": "C/ del Ave María, 42", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "7.0 h", "h": "11:00-14:00 / 17:00-21:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 50, "n": "Discos La Metralleta", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28013", "d": "Galería Comercial Parking de las Descalzas, C. del Postigo de San Martín, 1", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "8.5 h", "h": "10:30-14:30 / 16:30-21:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Alerta en prensa (cierre/traslado)", "inc": 1, "prensa": "Posible traslado tras 60 años junto a Callao (agosto 2025)"}, {"id": 51, "n": "Discos La Negra", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28002", "d": "C/ de Eugenio Salazar, 9", "polo": "Cataluña y Madrid", "ph": "Solo tardes (media jornada)", "hd": "3.0 h", "h": "17:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 52, "n": "Discos Sun Record", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28013", "d": "Pl. de Santo Domingo, 8", "polo": "Cataluña y Madrid", "ph": "Dato incompleto (solo martes)", "hd": "Sin dato completo", "h": "martes: 17:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 53, "n": "Discos Recycled Music Center", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28004", "d": "C/ de la Palma, 39", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "8.0 h", "h": "11:00-14:00 / 16:00-21:00", "pd": "Solo redes o plataformas", "cd": "Discogs", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 54, "n": "Discos La Gramola", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28013", "d": "Postigo de San Martín, 4", "polo": "Cataluña y Madrid", "ph": "Jornada continua", "hd": "10.0 h", "h": "11:00-21:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 55, "n": "Delia Records", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28045", "d": "C/ de las Delicias, 25", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "8.0 h", "h": "11:00-15:00 / 17:00-21:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 56, "n": "Liquidator Music", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28012", "d": "C. de las Dos Hermanas, 22", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "6.5 h", "h": "11:00-14:00 / 17:00-20:30", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 57, "n": "Jumping Man Música", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28015", "d": "C. del Noviciado, 9, local 7", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "8.0 h", "h": "11:00-15:00 / 17:00-21:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 58, "n": "Nakasha Discos", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28015", "d": "C. de Andrés Mellado, 24", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "6.5 h", "h": "11:00-14:00 / 17:00-20:30", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 59, "n": "Melting Pot Records", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28002", "d": "Eugenio Salazar, 48 (local entrada, C. de Pérez Ayuso)", "polo": "Cataluña y Madrid", "ph": "Jornada continua", "hd": "8.0 h", "h": "13:00-21:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 60, "n": "Jazz y Mas", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28004", "d": "C. de la Palma, 28", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "6.5 h", "h": "11:30-14:30 / 17:30-21:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 61, "n": "Y Que Viva Joplin", "m": "Madrid", "p": "Madrid", "c": "Comunidad de Madrid", "cp": "28008", "d": "C. de Martín de los Heros, 18", "polo": "Cataluña y Madrid", "ph": "Jornada partida", "hd": "6.5 h", "h": "10:00-13:45 / 17:15-20:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 62, "n": "Discos Oldies", "m": "València", "p": "Valencia", "c": "Comunitat Valenciana", "cp": "46001", "d": "C/ de la Mare de Déu de Gràcia, 6", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.0 h", "h": "10:00-14:00 / 17:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 63, "n": "Discos Harmony", "m": "València", "p": "Valencia", "c": "Comunitat Valenciana", "cp": "46004", "d": "Passatge Dr. Serra, 9", "polo": "Resto de España", "ph": "Solo mañanas (media jornada)", "hd": "4.0 h", "h": "10:00-14:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "No", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 64, "n": "Amsterdam Rock Shop", "m": "València", "p": "Valencia", "c": "Comunitat Valenciana", "cp": "46009", "d": "Av. de Pius XII, 2, local 80", "polo": "Resto de España", "ph": "Jornada continua", "hd": "11.0 h", "h": "10:00-21:00", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 65, "n": "Delta Records", "m": "Gandía", "p": "Valencia", "c": "Comunitat Valenciana", "cp": "46701", "d": "6, Avenida de Alacant", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.0 h", "h": "10:30-13:30 / 17:30-20:30", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 66, "n": "Discos Naranja y Negro", "m": "Alicante", "p": "Alicante", "c": "Comunitat Valenciana", "cp": "03004", "d": "C. Poeta Quintana, 36", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.0 h", "h": "10:30-13:30 / 17:00-20:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 67, "n": "Music Passion", "m": "Alicante", "p": "Alicante", "c": "Comunitat Valenciana", "cp": "03004", "d": "Carrer Berenguer de Marquina, 8", "polo": "Resto de España", "ph": "Solo tardes (media jornada)", "hd": "3.5 h", "h": "17:00-20:30", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 68, "n": "Blue Velvet", "m": "Alicante", "p": "Alicante", "c": "Comunitat Valenciana", "cp": "03004", "d": "Plaza de los Hermanos Pascual, 1", "polo": "Resto de España", "ph": "Sin horario publicado", "hd": "Sin dato completo", "h": "Sin horario", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 69, "n": "Discos Comix", "m": "Murcia", "p": "Murcia", "c": "Región de Murcia", "cp": "30008", "d": "C. Enrique Villar, 11", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.0 h", "h": "10:30-13:30 / 17:30-20:30", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 70, "n": "Discos Tráfico", "m": "Murcia", "p": "Murcia", "c": "Región de Murcia", "cp": "30001", "d": "C/ Victorio, 35", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.0 h", "h": "11:00-14:00 / 17:00-21:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 71, "n": "Discos Tipo-Complementos", "m": "Murcia", "p": "Murcia", "c": "Región de Murcia", "cp": "30008", "d": "C. Enrique Villar, s/n", "polo": "Resto de España", "ph": "Sin horario publicado", "hd": "Sin dato completo", "h": "Sin horario", "pd": "Sin URL funcional", "cd": "Sin enlace", "mail": "No", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 72, "n": "Discos Latimore", "m": "Sevilla", "p": "Sevilla", "c": "Andalucía", "cp": "41002", "d": "C/ Amor de Dios, 4", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.0 h", "h": "10:30-14:00 / 17:30-21:00", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 73, "n": "Record Sevilla", "m": "Sevilla", "p": "Sevilla", "c": "Andalucía", "cp": "41002", "d": "C/ Amor de Dios, 17", "polo": "Resto de España", "ph": "Jornada partida", "hd": "8.0 h", "h": "10:00-14:00 / 17:00-21:00", "pd": "Solo redes o plataformas", "cd": "Ficha Record Store Day", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 74, "n": "Discos Candilejas", "m": "Málaga", "p": "Málaga", "c": "Andalucía", "cp": "29008", "d": "C/ Santa Lucía, 9", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.0 h", "h": "10:30-13:30 / 17:30-20:30", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 75, "n": "Discos Bora-Bora", "m": "Granada", "p": "Granada", "c": "Andalucía", "cp": "18001", "d": "Plaza Universidad, 1, local 7", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.0 h", "h": "10:30-14:00 / 17:30-21:00", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 76, "n": "Discos Marcapasos", "m": "Granada", "p": "Granada", "c": "Andalucía", "cp": "18001", "d": "C/ Duquesa, 6", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.5 h", "h": "10:00-14:00 / 17:00-20:30", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 77, "n": "Festival Discos", "m": "Granada", "p": "Granada", "c": "Andalucía", "cp": "18001", "d": "C/ Príncipe, 7", "polo": "Resto de España", "ph": "Sin horario publicado", "hd": "Sin dato completo", "h": "Sin horario", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Alerta en prensa (cierre/traslado)", "inc": 2, "prensa": "Anuncio de cierre por jubilación tras 51 años (mayo 2026)"}, {"id": 78, "n": "Discos Caverna", "m": "Almería", "p": "Almería", "c": "Andalucía", "cp": "04001", "d": "C. Minero, 14", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.0 h", "h": "11:00-13:45 / 17:30-20:45", "pd": "Solo redes o plataformas", "cd": "Ficha Record Store Day", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 79, "n": "Discos Fanzine", "m": "Almería", "p": "Almería", "c": "Andalucía", "cp": "04004", "d": "C. José Artés de Arcos, 1", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.0 h", "h": "10:30-13:30 / 17:30-20:30", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 80, "n": "Malamúsica Discos", "m": "Jerez de la Frontera", "p": "Cádiz", "c": "Andalucía", "cp": "11402", "d": "C. Medina, 10", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.0 h", "h": "10:00-13:30 / 18:00-20:30", "pd": "Sin URL funcional", "cd": "Solo etiqueta (sin URL)", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 81, "n": "Delta Records", "m": "Eivissa", "p": "Illes Balears", "c": "Illes Balears", "cp": "07800", "d": "Av/ Espanya, 7", "polo": "Resto de España", "ph": "Sin horario publicado", "hd": "Sin dato completo", "h": "Sin horario", "pd": "Solo redes o plataformas", "cd": "Facebook", "mail": "Sí", "est": "Con incidencias por verificar", "inc": 1, "prensa": "Sin alerta en prensa"}, {"id": 82, "n": "Mais Vinilo", "m": "Palma", "p": "Illes Balears", "c": "Illes Balears", "cp": "07003", "d": "Passatge Antoni Torrandell, 2, bajos 14", "polo": "Resto de España", "ph": "Jornada partida", "hd": "7.5 h", "h": "10:30-14:00 / 16:30-20:30", "pd": "Web propia operativa", "cd": "Web propia", "mail": "No", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 83, "n": "Espai Xocolat", "m": "Palma", "p": "Illes Balears", "c": "Illes Balears", "cp": "07003", "d": "Carrer de Font i Monteros, 18", "polo": "Resto de España", "ph": "Jornada partida", "hd": "6.5 h", "h": "10:00-13:30 / 17:30-20:30", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}, {"id": 84, "n": "Purple Haze", "m": "Palma", "p": "Illes Balears", "c": "Illes Balears", "cp": "07003", "d": "Carrer de la Posada de la Real, 2, bajos", "polo": "Resto de España", "ph": "Jornada continua", "hd": "8.5 h", "h": "10:00-18:30", "pd": "Web propia operativa", "cd": "Web propia", "mail": "Sí", "est": "Sin incidencias abiertas", "inc": 0, "prensa": "Sin alerta en prensa"}];
+const ALL_CCAA = [
+  'Cataluña', 'Comunidad de Madrid', 'Andalucía', 'Galicia', 'Comunitat Valenciana',
+  'País Vasco', 'Illes Balears', 'Castilla y León', 'Región de Murcia', 'Asturias',
+  'Aragón', 'Cantabria', 'Navarra', 'La Rioja', 'Canarias', 'Extremadura', 'Castilla-La Mancha'
+];
+
+let selectedCCAA = null;
+
+function setMode(m) {
+  document.getElementById('tMap').classList.toggle('active', m === 'map');
+  document.getElementById('tDir').classList.toggle('active', m === 'dir');
+  document.getElementById('vMap').classList.toggle('active', m === 'map');
+  document.getElementById('vDir').classList.toggle('active', m === 'dir');
+}
+
+function renderCCAA() {
+  const counts = {};
+  ALL_CCAA.forEach(c => counts[c] = 0);
+  STORES.forEach(s => { if (counts[s.c] !== undefined) counts[s.c]++; });
+  const sorted = ALL_CCAA.slice().sort((a, b) => counts[b] - counts[a]);
+  const maxVal = 20;
+
+  document.getElementById('ccaaList').innerHTML = sorted.map(c => {
+    const v = counts[c];
+    const pct = (v / maxVal) * 100;
+    const isTop = (c === 'Cataluña' || c === 'Comunidad de Madrid');
+    const isCV = (c === 'Comunitat Valenciana');
+    const col = isTop ? '#c0392b' : (isCV ? '#d97706' : '#64748b');
+    const sel = selectedCCAA === c ? 'selected' : '';
+    return `
+      <div class="ccaa-row ${sel}" onclick="toggleCCAA('${c}')">
+        <div class="ccaa-name" style="${isTop ? 'font-weight:700;color:#c0392b' : (isCV ? 'font-weight:700;color:#b45309' : '')}">${c}</div>
+        <div class="ccaa-track"><div class="ccaa-bar" style="width:${pct}%;background:${col}"></div></div>
+        <div class="ccaa-num ${v === 0 ? 'ccaa-zero' : ''}">${v}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleCCAA(c) {
+  selectedCCAA = (selectedCCAA === c) ? null : c;
+  renderCCAA();
+  renderCards();
+}
+
+function clearFilters() {
+  selectedCCAA = null;
+  document.getElementById('q').value = '';
+  renderCCAA();
+  renderCards();
+}
+
+function renderCards() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const filtered = STORES.filter(s => {
+    if (selectedCCAA && s.c !== selectedCCAA) return false;
+    if (!q) return true;
+    return (s.n + ' ' + s.m + ' ' + s.p + ' ' + s.c + ' ' + s.cp + ' ' + s.d).toLowerCase().includes(q);
+  });
+
+  const hasFilter = Boolean(selectedCCAA || q);
+  document.getElementById('clearBtn').style.display = hasFilter ? 'inline' : 'none';
+  document.getElementById('countText').textContent = selectedCCAA
+    ? `${selectedCCAA}: ${filtered.length} tienda${filtered.length === 1 ? '' : 's'}`
+    : `Mostrando ${filtered.length} de 84 tiendas`;
+
+  const list = document.getElementById('cardsList');
+  if (filtered.length === 0) {
+    list.innerHTML = `<div style="padding:24px;text-align:center;color:#6b7280;font-size:13px;">No hay registros en esta selección.${selectedCCAA ? ' En ' + selectedCCAA + ' no consta ninguna tienda en la muestra.' : ''}</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(s => {
+    const isPrensa = s.prensa !== 'Sin alerta en prensa';
+    const isTarde = s.ph === 'Solo tardes (media jornada)';
+    return `
+      <div class="store-card ${isPrensa ? 'prensa' : ''}">
+        <div class="sc-top">
+          <div class="sc-name">${s.n}</div>
+          <div class="sc-loc">${s.m} (${s.p})</div>
+        </div>
+        <div class="sc-addr">${s.d}${s.cp !== 'Sin CP' ? ' · CP ' + s.cp : ''}</div>
+        <div class="sc-badges">
+          <span class="badge ${isTarde ? 'badge-red' : ''}">${s.h}</span>
+          <span class="badge">${s.cd}</span>
+          ${isPrensa ? `<span class="badge badge-red">Prensa: ${s.prensa}</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function downloadCSV() {
+  const headers = ['ID','Tienda','Municipio','Provincia','CCAA','CP','Direccion','Horario','Patron_horario','Canal_digital','Estado_auditoria','Alerta_prensa'];
+  const rows = STORES.map(s => [s.id, s.n, s.m, s.p, s.c, s.cp, s.d, s.h, s.ph, s.cd, s.est, s.prensa]
+    .map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
+  const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tiendas_vinilo_espana_84.csv';
+  a.click();
+}
+
+renderCCAA();
+renderCards();
+</script>
+</body>
+</html>

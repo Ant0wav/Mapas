@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El mercado del vinilo en España (2020-2026)</title>
+<style>
+  :root {
+    --red: #c0392b;
+    --red-soft: #fdf2f2;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --bg: #ffffff;
+    --panel: #f9fafb;
+    --amber: #d97706;
+    --slate: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 22px 24px 18px;
+    line-height: 1.45;
+  }
+  .kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn:hover { border-color: #9ca3af; }
+  .btn.active {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+  .view-box {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+  .view-box.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* View 1: Units Timeline */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  @media (max-width: 680px) { .chart-grid { grid-template-columns: 1fr; } }
+
+  .bars-wrap {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .bars-area {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    height: 210px;
+    padding-top: 28px;
+    border-bottom: 1px solid #d1d5db;
+    gap: 12px;
+  }
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .bar-val {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+  .bar-rect {
+    width: 62%;
+    max-width: 68px;
+    border-radius: 4px 4px 0 0;
+    background: #94a3b8;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-col.highlight .bar-rect { background: var(--red); }
+  .bar-col.highlight .bar-val { color: var(--red); }
+  .bar-col.selected .bar-rect {
+    outline: 3px solid #111827;
+    outline-offset: 2px;
+  }
+  .bar-year {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .bar-hint {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  .detail-card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--red);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .detail-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--red-soft);
+    color: var(--red);
+    margin-bottom: 8px;
+  }
+  .detail-big {
+    font-family: Georgia, serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .detail-desc {
+    font-size: 13.5px;
+    color: #374151;
+    margin-bottom: 12px;
+  }
+  .detail-meta {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--panel);
+    padding: 9px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+  }
+
+  /* View 2: Perspective Zoom Out */
+  .zoom-panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px;
+  }
+  .zoom-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .zoom-label {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .scale-track {
+    width: 100%;
+    height: 46px;
+    background: #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .seg-vinyl { background: var(--red); }
+  .seg-cd { background: #64748b; }
+  .seg-dig { background: #cbd5e1; color: #334155; }
+  .zoom-legend {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+  @media (max-width: 600px) { .zoom-legend { grid-template-columns: 1fr; } }
+  .leg-item {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .leg-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+  .leg-title { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .leg-num { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .leg-sub { font-size: 11.5px; color: var(--muted); }
+
+  .alert-box {
+    margin-top: 14px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid var(--amber);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+  .footnote {
+    margin-top: 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+</style>
+</head>
+<body>
+  <div class="kicker">El auge, con matices · Datos interactivos</div>
+  <h1>El vinilo domina el físico, pero apenas pesa un 7 % del negocio</h1>
+  <p class="subtitle">Haz clic en cada año para inspeccionar la evolución o cambia de vista para comparar el vinilo con todo el mercado discográfico español.</p>
+
+  <div class="controls">
+    <button class="btn active" id="tab1" onclick="switchTab('unidades')">1. Evolución de unidades (2020–2025)</button>
+    <button class="btn" id="tab2" onclick="switchTab('escala')">2. El truco de la escala: físico vs. mercado total</button>
+  </div>
+
+  <!-- VISTA 1 -->
+  <div class="view-box active" id="view-unidades">
+    <div class="chart-grid">
+      <div class="bars-wrap">
+        <div class="bars-area" id="barsArea"></div>
+        <div class="bar-hint">Haz clic en cualquier barra para ver el detalle y las cautelas del dato</div>
+      </div>
+      <div class="detail-card" id="detailCard"></div>
+    </div>
+  </div>
+
+  <!-- VISTA 2 -->
+  <div class="view-box" id="view-escala">
+    <div class="zoom-panel">
+      <div class="zoom-toggle-row">
+        <div class="zoom-label" id="zoomTitle">Dentro del formato físico (41,7 M€ en 2025): el vinilo arrasa</div>
+        <div>
+          <button class="btn active" id="btnFisico" onclick="setZoom('fisico')">Solo mercado físico</button>
+          <button class="btn" id="btnTotal" onclick="setZoom('total')">Abrir zoom a todo el mercado (409,5 M€)</button>
+        </div>
+      </div>
+
+      <div class="scale-track">
+        <div class="seg seg-vinyl" id="segVinyl" style="width:69.2%">69,2 % Vinilo</div>
+        <div class="seg seg-cd" id="segCd" style="width:30.8%">30,8 % CD y otros</div>
+        <div class="seg seg-dig" id="segDig" style="width:0%"></div>
+      </div>
+
+      <div class="zoom-legend">
+        <div class="leg-item">
+          <div class="leg-title"><span class="leg-dot" style="background:#c0392b"></span>Vinilo (2025)</div>
+          <div class="leg-num" style="color:#c0392b">28,9 M€</div>
+          <div class="leg-sub" id="subVinyl">69,2 % de las ventas físicas · +44,9 %</div>
+        </div>
+        <div class="leg-item">
+          <div class="leg-title"><span class="leg-dot" style="background:#64748b"></span>CD y resto físico</div>
+          <div class="leg-num">12,8 M€</div>
+          <div class="leg-sub" id="subCd">El CD aporta 12,6 M€ (30,2 % del físico)</div>
+        </div>
+        <div class="leg-item">
+          <div class="leg-title"><span class="leg-dot" style="background:#cbd5e1"></span>Streaming y resto digital</div>
+          <div class="leg-num">367,8 M€</div>
+          <div class="leg-sub" id="subDig">Oculto en esta vista · 89,8 % del total</div>
+        </div>
+      </div>
+
+      <div class="alert-box">
+        <strong>Cautela metodológica (serie rota):</strong> Desde 2025 Promusicae publica los ingresos en <em>valor industria</em> (sin IVA ni márgenes comerciales) en lugar de PVP. Por eso no se pueden comparar directamente los euros de 2025 con ejercicios anteriores, aunque el volumen en unidades sí es homogéneo. Además, los datos miden ventas de productores y no recogen la segunda mano.
+      </div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Fuente: Promusicae (vía prensa, Instituto Autor y EFE). En el primer semestre de 2026 el vinilo facturó 15,3 M€ (+27,7 %) sobre un mercado total de 181,4 M€. *2020 derivado de la variación publicada 2025/2020 (+77,8 %); 2021 y 2022 sin dato en la serie consultada.
+  </div>
+
+<script>
+const yearData = [
+  {
+    yr: '2020*',
+    val: 1.23,
+    pctH: 52,
+    tag: 'Punto de partida (derivado)',
+    big: '1,23 M de discos',
+    desc: 'Base de referencia del despegue postpandemia. Entre 2020 y 2025 el volumen de vinilos vendidos en España ha crecido un 77,8 %.',
+    meta: 'Cálculo derivado a partir de las 2,18 M de unidades de 2025 y la variación del +77,8 % publicada por Promusicae.'
+  },
+  {
+    yr: '2023',
+    val: 1.81,
+    pctH: 77,
+    tag: 'Primer pico reciente',
+    big: '1,81 M de discos',
+    desc: 'El vinilo consolida su liderazgo frente al CD mientras el mercado físico intenta estabilizarse tras el rebote de la pandemia.',
+    meta: 'En paralelo a estas cifras, en 2023 bajó la persiana un histórico de Barcelona: Discos Castelló.'
+  },
+  {
+    yr: '2024',
+    val: 1.67,
+    pctH: 71,
+    tag: 'Bache del -8 %',
+    big: '1,667 M de discos',
+    desc: 'La curva no es una línea recta: en 2024 las ventas en unidades retrocedieron cerca de un 8 % respecto a 2023, demostrando la volatilidad del formato.',
+    meta: 'Dato homogéneo en unidades. Varias notas de prensa publicaron cifras en euros contradictorias para este ejercicio.'
+  },
+  {
+    yr: '2025',
+    val: 2.18,
+    pctH: 94,
+    highlight: true,
+    tag: 'Rebote récord (+30 %)',
+    big: '2,18 M de discos',
+    desc: 'El vinilo facturó 28,9 M€ (+44,9 %) y acaparó el 69,2 % del mercado físico (41,7 M€). En el primer semestre de 2026 mantuvo el ritmo con 15,3 M€ (+27,7 %).',
+    meta: 'Aun en su mejor año, supone solo el 7,1 % de los 409,5 M€ totales del sector. En julio de 2025 cerró la tienda física «roja» de Discos Revolver.'
+  }
+];
+
+let selectedIdx = 3;
+
+function renderBars() {
+  const area = document.getElementById('barsArea');
+  area.innerHTML = yearData.map((d, i) => `
+    <div class="bar-col ${d.highlight ? 'highlight' : ''} ${i === selectedIdx ? 'selected' : ''}" onclick="selectYear(${i})">
+      <div class="bar-val">${d.val.toFixed(2).replace('.', ',')} M</div>
+      <div class="bar-rect" style="height:${d.pctH * 1.55}px"></div>
+      <div class="bar-year">${d.yr}</div>
+    </div>
+  `).join('');
+
+  const cur = yearData[selectedIdx];
+  document.getElementById('detailCard').innerHTML = `
+    <div>
+      <span class="detail-tag">${cur.yr} · ${cur.tag}</span>
+      <div class="detail-big">${cur.big}</div>
+      <p class="detail-desc">${cur.desc}</p>
+    </div>
+    <div class="detail-meta">${cur.meta}</div>
+  `;
+}
+
+function selectYear(i) {
+  selectedIdx = i;
+  renderBars();
+}
+
+function switchTab(mode) {
+  document.getElementById('tab1').classList.toggle('active', mode === 'unidades');
+  document.getElementById('tab2').classList.toggle('active', mode === 'escala');
+  document.getElementById('view-unidades').classList.toggle('active', mode === 'unidades');
+  document.getElementById('view-escala').classList.toggle('active', mode === 'escala');
+}
+
+function setZoom(z) {
+  const isTotal = (z === 'total');
+  document.getElementById('btnFisico').classList.toggle('active', !isTotal);
+  document.getElementById('btnTotal').classList.toggle('active', isTotal);
+
+  const sv = document.getElementById('segVinyl');
+  const sc = document.getElementById('segCd');
+  const sd = document.getElementById('segDig');
+
+  if (!isTotal) {
+    document.getElementById('zoomTitle').textContent = 'Dentro del formato físico (41,7 M€ en 2025): el vinilo arrasa';
+    sv.style.width = '69.2%'; sv.textContent = '69,2 % Vinilo';
+    sc.style.width = '30.8%'; sc.textContent = '30,8 % CD y otros';
+    sd.style.width = '0%'; sd.textContent = '';
+    document.getElementById('subVinyl').textContent = '69,2 % de las ventas físicas · +44,9 %';
+    document.getElementById('subDig').textContent = 'Oculto en esta vista · 89,8 % del total';
+  } else {
+    document.getElementById('zoomTitle').textContent = 'Sobre todo el mercado español (409,5 M€): el vinilo se encoge al 7,1 %';
+    sv.style.width = '7.1%'; sv.textContent = '7,1%';
+    sc.style.width = '3.1%'; sc.textContent = '';
+    sd.style.width = '89.8%'; sd.textContent = '89,8 % Streaming y resto digital (367,8 M€)';
+    document.getElementById('subVinyl').textContent = 'Solo 7,1 % del mercado discográfico total';
+    document.getElementById('subDig').textContent = 'Nueve de cada diez euros del sector';
+  }
+}
+
+renderBars();
+</script>
+</body>
+</html>
